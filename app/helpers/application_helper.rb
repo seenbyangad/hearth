@@ -12,7 +12,8 @@ module ApplicationHelper
       image_tag("avatars/#{mentor.avatar}", alt: mentor.name, class: "mentor-avatar #{size_class}")
     else
       drawing_class = mentor.drawing? ? "mentor-avatar-drawing" : ""
-      content_tag(:div, mentor.name.first.upcase,
+      # grapheme_clusters.first (not just .first) keeps an emoji like 👩🏽‍🍳 in one piece
+      content_tag(:div, mentor.name.grapheme_clusters.first.to_s.upcase,
                   class: "mentor-avatar mentor-avatar-letter #{drawing_class} #{size_class}", title: mentor.name)
     end
   end

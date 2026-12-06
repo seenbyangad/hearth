@@ -14,14 +14,18 @@ class DrawCharacterJob < ApplicationJob
     image = RubyLLM.paint(prompt, model: "gpt-image-2", size: "1024x1024",
                                   provider_options: { quality: "low", output_format: "webp", output_compression: 80 })
 
-    mentor.photo.attach(io: StringIO.new(image.to_blob), filename: "#{mentor.name.parameterize}.webp",
-                        content_type: "image/webp")
+    # Drawing takes about a minute. If the character was deleted in the meantime, there's nothing to save.
+    return unless Mentor.exists?(mentor.id)
+
+    # The file is named after the character, like "olive.webp" ("character.webp" if the name has no letters, like "🦉")
+    filename = "#{mentor.name.parameterize.presence || 'character'}.webp"
+    mentor.photo.attach(io: StringIO.new(image.to_blob), filename: filename, content_type: "image/webp")
     mentor.update(photo_status: "ready")
+    mentor.broadcast_photo
   rescue StandardError => e
     # For example: no internet, or the image model refused the description
     Rails.logger.error("Drawing error: #{e.class} - #{e.message}")
     mentor.update(photo_status: "failed")
-  ensure
     mentor.broadcast_photo
   end
 end

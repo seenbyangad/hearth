@@ -45,4 +45,38 @@ class DrawCharacterJobTest < ActiveJob::TestCase
     assert_not @olive.photo.attached?
     assert_equal "failed", @olive.photo_status
   end
+
+  test "if the character is deleted while Hearth draws, no picture is saved" do
+    owl = FakeImage.new(file_fixture("owl.webp").binread)
+    olive_id = @olive.id
+    # The user deletes Olive during the minute the image model is drawing
+    paint_then_delete = lambda do |*_args, **_options|
+      Mentor.find(olive_id).destroy
+      owl
+    end
+
+    assert_no_difference "ActiveStorage::Blob.count" do
+      with_fake_method(RubyLLM, :paint, paint_then_delete) do
+        DrawCharacterJob.perform_now(@olive)
+      end
+    end
+  end
+
+  test "if the character is deleted before Hearth starts drawing, the job quietly does nothing" do
+    DrawCharacterJob.perform_later(@olive)
+    @olive.destroy
+
+    assert_nothing_raised { perform_enqueued_jobs }
+  end
+
+  test "a name with no letters still gets a file name" do
+    @olive.update!(name: "🦉")
+    owl = FakeImage.new(file_fixture("owl.webp").binread)
+
+    with_fake_method(RubyLLM, :paint, ->(*_args, **_options) { owl }) do
+      DrawCharacterJob.perform_now(@olive)
+    end
+
+    assert_equal "character.webp", @olive.reload.photo.filename.to_s
+  end
 end

@@ -90,4 +90,16 @@ class MentorTest < ActiveSupport::TestCase
       users(:angad).destroy
     end
   end
+
+  test "a drawing that takes more than 5 minutes counts as failed (the drawing was lost)" do
+    olive = mentors(:olive)
+    olive.update!(photo_status: "drawing")
+    assert olive.drawing?
+    assert_not olive.drawing_failed?
+
+    travel 6.minutes do
+      assert_not olive.drawing?
+      assert olive.drawing_failed?
+    end
+  end
 end

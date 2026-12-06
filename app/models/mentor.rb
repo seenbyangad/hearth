@@ -45,9 +45,16 @@ class Mentor < ApplicationRecord
     user.present?
   end
 
-  # true while Hearth is drawing this character's picture
+  # true while Hearth is drawing this character's picture.
+  # A picture takes about a minute. If it's still "drawing" after 5 minutes, the drawing was lost
+  # (for example the server restarted in the middle), so we stop waiting and treat it as failed.
   def drawing?
-    photo_status == "drawing"
+    photo_status == "drawing" && updated_at > 5.minutes.ago
+  end
+
+  # true when Hearth tried to draw the picture and couldn't (so the page offers "Draw again")
+  def drawing_failed?
+    photo_status == "failed" || (photo_status == "drawing" && !drawing?)
   end
 
   # Asks Hearth to draw (or draw again) this character's picture, in the background

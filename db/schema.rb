@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_06_141335) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_06_145638) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -43,6 +43,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_141335) do
     t.string "avatar"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "user_id"
+    t.text "personality"
+    t.text "appearance"
+    t.index ["user_id"], name: "index_mentors_on_user_id"
   end
 
   create_table "messages", force: :cascade do |t|
@@ -71,5 +75,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_141335) do
   add_foreign_key "chats", "users"
   add_foreign_key "memories", "mentors"
   add_foreign_key "memories", "users"
+  add_foreign_key "mentors", "users"
   add_foreign_key "messages", "chats"
 end

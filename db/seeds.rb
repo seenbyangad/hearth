@@ -54,7 +54,8 @@ mentors = [
 ]
 
 mentors.each do |mentor_info|
-  mentor = Mentor.find_or_initialize_by(name: mentor_info[:name])
+  # user: nil = a village mentor (not a character made by a user)
+  mentor = Mentor.find_or_initialize_by(name: mentor_info[:name], user: nil)
   mentor.update!(mentor_info)
   puts "- #{mentor.name} (#{mentor.avatar})"
 end

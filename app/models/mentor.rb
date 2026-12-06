@@ -1,8 +1,48 @@
 class Mentor < ApplicationRecord
+  # The village mentors (Bao, Pepper...) have no user.
+  # A character belongs to the user who made it (see docs/specs/v4-create-a-character.md).
+  belongs_to :user, optional: true
   has_many :chats, dependent: :destroy
   has_many :memories, dependent: :destroy
 
-  validates :name, presence: true, uniqueness: true
-  validates :specialty, presence: true
+  MAX_CHARACTERS = 10
+
+  # Two village mentors can't have the same name, and you can't give two of your characters the same name
+  validates :name, presence: true, uniqueness: { scope: :user_id }, length: { maximum: 30 }
+  validates :specialty, presence: true, length: { maximum: 30 }
   validates :system_prompt, presence: true
+
+  # Extra rules for characters made by a user
+  validates :tagline, presence: true, length: { maximum: 80 }, if: :character?
+  validates :personality, presence: true, length: { maximum: 1000 }, if: :character?
+  validates :appearance, presence: true, length: { maximum: 300 }, if: :character?
+  validate :not_too_many_characters, on: :create, if: :character?
+
+  # For characters, Hearth writes the AI instructions from the form (the user never edits them directly)
+  before_validation :write_system_prompt, if: :character?
+
+  # true for a character made by a user, false for a village mentor like Bao
+  def character?
+    user.present?
+  end
+
+  private
+
+  def write_system_prompt
+    self.system_prompt =
+      "You are #{name}, a mentor on Hearth who helps with #{specialty}. " \
+      "Your motto is: \"#{tagline}\". " \
+      "Your personality and way of talking, as described by the person who created you: #{personality} " \
+      "Hearth is for people aged 18 to 30 who live alone for the first time. " \
+      "Stay in character. Keep replies short (1 to 3 sentences), warm and practical, and ask one question at a time. " \
+      "You are an AI character: never claim to be a real person. You are not a doctor or a therapist. " \
+      "If someone talks about hurting themselves or being in danger, " \
+      "kindly encourage them to contact local emergency services or a crisis helpline right away."
+  end
+
+  def not_too_many_characters
+    if user.characters.count >= MAX_CHARACTERS
+      errors.add(:base, "You can have up to #{MAX_CHARACTERS} characters. Delete one to make room for a new one.")
+    end
+  end
 end

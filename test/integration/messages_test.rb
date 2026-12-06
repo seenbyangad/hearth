@@ -73,4 +73,12 @@ class MessagesTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_entity
   end
+
+  test "I can't send a message in someone else's chat" do
+    assert_no_difference("Message.count") do
+      post chat_messages_path(chats(:sam_bao)), params: { message: { content: "Hi" } }, as: :turbo_stream
+    end
+
+    assert_response :not_found
+  end
 end

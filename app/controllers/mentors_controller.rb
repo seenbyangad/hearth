@@ -9,6 +9,9 @@ class MentorsController < ApplicationController
 
     # Logged in: the characters I made, oldest first
     @characters = user_signed_in? ? current_user.characters.order(:created_at) : []
+
+    # A visitor's "Talk to Bao" button goes to sign up. Afterwards, Devise brings them to Bao's page.
+    store_location_for(:user, mentor_path(@featured_mentor)) if !user_signed_in? && @featured_mentor
   end
 
   def show
@@ -28,6 +31,13 @@ class MentorsController < ApplicationController
 
   # "Create a character"
   def new
+    # Already 10 characters: no point filling in the form (the model would refuse to save it anyway)
+    if current_user.characters.count >= Mentor::MAX_CHARACTERS
+      redirect_to root_path, alert: "You can have up to #{Mentor::MAX_CHARACTERS} characters. " \
+                                    "Delete one to make room for a new one."
+      return
+    end
+
     @mentor = Mentor.new
   end
 

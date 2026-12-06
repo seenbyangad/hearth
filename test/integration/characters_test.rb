@@ -80,4 +80,39 @@ class CharactersTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
     assert_select ".alert", text: /up to 10 characters/
   end
+
+  test "with 10 characters, the Create page sends me back to the village and says why" do
+    sign_in users(:angad)
+    9.times { |i| post mentors_path, params: character_form(name: "Rex #{i}") }
+
+    get new_mentor_path
+
+    assert_redirected_to root_path
+    assert_match "up to 10 characters", flash[:alert]
+  end
+
+  test "a visitor who clicks Talk to Bao in the village comes back to Bao after logging in" do
+    get mentor_path(mentors(:pepper)) # looked at Pepper first
+    get root_path                     # then went back to the village and clicked "Talk to Bao"
+
+    post user_session_path, params: { user: { email: users(:angad).email, password: "password" } }
+
+    assert_redirected_to mentor_path(mentors(:bao))
+  end
+
+  test "visitors can't edit, change, delete or redraw a character" do
+    olive = mentors(:olive)
+
+    get edit_mentor_path(olive)
+    assert_redirected_to new_user_session_path
+    patch mentor_path(olive), params: character_form(name: "Hacked")
+    assert_redirected_to new_user_session_path
+    delete mentor_path(olive)
+    assert_redirected_to new_user_session_path
+    post redraw_mentor_path(olive)
+    assert_redirected_to new_user_session_path
+
+    olive.reload
+    assert_equal "Olive", olive.name
+  end
 end

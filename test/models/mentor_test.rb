@@ -102,4 +102,13 @@ class MentorTest < ActiveSupport::TestCase
       assert olive.drawing_failed?
     end
   end
+
+  test "capital letters and spaces don't make a different name" do
+    # Angad already has a character called Olive
+    copy = new_character(name: "  OLIVE ")
+
+    assert_not copy.valid?
+    assert_equal "OLIVE", copy.name # the spaces are gone
+    assert_includes copy.errors[:name], "has already been taken"
+  end
 end

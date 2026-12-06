@@ -26,8 +26,12 @@ class Mentor < ApplicationRecord
     where(user: nil).or(where(user: user))
   end
 
+  # Remove spaces at the start and end of the name before saving (" Olive " becomes "Olive")
+  normalizes :name, with: ->(name) { name.strip }
+
   # Two village mentors can't have the same name, and you can't give two of your characters the same name
-  validates :name, presence: true, uniqueness: { scope: :user_id }, length: { maximum: 30 }
+  # (capital letters don't count: "olive" and "Olive" are the same name)
+  validates :name, presence: true, uniqueness: { scope: :user_id, case_sensitive: false }, length: { maximum: 30 }
   validates :specialty, presence: true, length: { maximum: 30 }
   validates :system_prompt, presence: true
 

@@ -1,6 +1,6 @@
 # Version 3: Bao remembers you
 
-Status: built on `memories` while Angad was in a meeting, waiting for Angad's review
+Status: done, tested by Angad and merged (PR #15)
 Branch: `memories` (starts from `live-chat`, so merge version 2 first)
 
 ## Story

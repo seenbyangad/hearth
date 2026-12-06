@@ -7,6 +7,15 @@ class Mentor < ApplicationRecord
 
   MAX_CHARACTERS = 10
 
+  # The village mentors that everyone sees (Bao, Pepper...)
+  scope :village, -> { where(user: nil) }
+
+  # The mentors a user is allowed to see: the village plus their own characters.
+  # Visitors (user = nil) only see the village.
+  def self.visible_to(user)
+    where(user: nil).or(where(user: user))
+  end
+
   # Two village mentors can't have the same name, and you can't give two of your characters the same name
   validates :name, presence: true, uniqueness: { scope: :user_id }, length: { maximum: 30 }
   validates :specialty, presence: true, length: { maximum: 30 }

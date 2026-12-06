@@ -12,7 +12,8 @@ class ChatsController < ApplicationController
 
   # "Talk to Bao": open my chat with Bao, or start it the first time
   def create
-    @mentor = Mentor.find(params[:mentor_id])
+    # You can only talk to village mentors and your own characters
+    @mentor = Mentor.visible_to(current_user).find(params[:mentor_id])
 
     @chat = current_user.chats.find_by(mentor: @mentor)
 

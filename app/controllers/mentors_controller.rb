@@ -94,6 +94,7 @@ class MentorsController < ApplicationController
 
   # The fields a user can fill in. The AI instructions (system_prompt) are written by the Mentor model.
   def character_params
-    params.require(:mentor).permit(:name, :specialty, :tagline, :personality, :appearance)
+    # starters: [] means "a list of texts" (the 3 conversation starter boxes)
+    params.require(:mentor).permit(:name, :specialty, :tagline, :personality, :appearance, :greeting, starters: [])
   end
 end

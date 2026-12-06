@@ -60,6 +60,9 @@ class MessagesController < ApplicationController
       "#{memories_for_instructions}"
     )
 
+    # A character's first message starts the conversation (the AI also copies its voice from it)
+    llm_chat.add_message(role: :assistant, content: @chat.mentor.greeting) if @chat.mentor.greeting.present?
+
     # The whole conversation so far, so the mentor remembers what was said in this chat
     # (empty messages are skipped, like the typing dots we just made)
     @chat.messages.order(:created_at).each do |message|

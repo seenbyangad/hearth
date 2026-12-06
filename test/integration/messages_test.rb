@@ -81,4 +81,18 @@ class MessagesTest < ActionDispatch::IntegrationTest
 
     assert_response :not_found
   end
+
+  test "a character's first message is sent to the AI as the start of the conversation" do
+    olive = mentors(:olive)
+    olive.update!(greeting: "*yawns* Oh, hello there.")
+    chat = Chat.create!(title: "Chat with Olive", user: users(:angad), mentor: olive)
+    fake_ai = FakeLLMChat.new("Hoo!")
+
+    with_fake_method(RubyLLM, :chat, ->(**) { fake_ai }) do
+      post chat_messages_path(chat), params: { message: { content: "Hi Olive" } }, as: :turbo_stream
+    end
+
+    assert_equal({ role: :assistant, content: "*yawns* Oh, hello there." }, fake_ai.messages.first)
+    assert_equal({ role: :user, content: "Hi Olive" }, fake_ai.messages.second)
+  end
 end

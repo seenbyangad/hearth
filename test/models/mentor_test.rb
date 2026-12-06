@@ -111,4 +111,26 @@ class MentorTest < ActiveSupport::TestCase
     assert_equal "OLIVE", copy.name # the spaces are gone
     assert_includes copy.errors[:name], "has already been taken"
   end
+
+  test "starters: empty boxes and spaces are removed, and there are at most 3" do
+    rex = new_character(starters: ["  Hi Rex! ", "", "Let's train", "Push-ups?", "A fourth one"])
+
+    assert rex.valid?
+    assert_equal ["Hi Rex!", "Let's train", "Push-ups?"], rex.starters
+  end
+
+  test "a starter can't be longer than 40 letters, and a first message not longer than 300" do
+    assert_not new_character(starters: ["x" * 41]).valid?
+    assert_not new_character(greeting: "x" * 301).valid?
+  end
+
+  test "the character's prompt tells it to stay in character and allows small *actions*" do
+    rex = new_character
+    rex.valid?
+
+    assert_includes rex.system_prompt, "stay in character as Rex"
+    assert_includes rex.system_prompt, "*smiles*"
+    assert rex.system_prompt.start_with?("You are Rex")
+    assert rex.system_prompt.end_with?("the safety rules above always win over the personality.")
+  end
 end

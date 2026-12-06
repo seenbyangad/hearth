@@ -19,10 +19,15 @@
 
   <%# The messages scroll inside this box, so the message box always stays at the bottom of the screen %>
   <div class="chat-messages" data-chat-target="messages">
-    <%# A friendly hello from the mentor at the top of every chat (it is not saved in the database) %>
+    <%# A hello from the mentor at the top of every chat (it is not saved in the database). %>
+    <%# Characters say hi in their own words (their "first message"), the village mentors with this standard line. %>
     <div class="chat-row chat-row-mentor">
       <%= mentor_avatar(@chat.mentor, "avatar-sm") %>
-      <div class="chat-bubble chat-bubble-mentor">Hi <%= current_user.first_name %>, I'm <%= @chat.mentor.name %>. <%= @chat.mentor.tagline %> What's on your mind?</div>
+      <% if @chat.mentor.greeting.present? %>
+        <div class="chat-bubble chat-bubble-mentor"><%= format_message(@chat.mentor.greeting) %></div>
+      <% else %>
+        <div class="chat-bubble chat-bubble-mentor">Hi <%= current_user.first_name %>, I'm <%= @chat.mentor.name %>. <%= @chat.mentor.tagline %> What's on your mind?</div>
+      <% end %>
     </div>
 
     <%# Every message, oldest first. New messages are added here live by the model (see app/models/message.rb). %>

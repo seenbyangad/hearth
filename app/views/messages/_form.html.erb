@@ -6,8 +6,9 @@
               placeholder: "Message #{chat.mentor.name}...",
               wrapper_html: { class: "chat-input" },
               input_html: { rows: 1, autofocus: true, data: { chat_target: "input", action: "keydown->chat#submitOnEnter" } } %>
-  <%# While the mentor is replying, the button text changes so the user knows something is happening %>
-  <button type="submit" class="btn btn-primary chat-send" data-turbo-submits-with="<%= chat.mentor.name %> is typing...">
+  <%# While the mentor is replying, the button text changes so the user knows something is happening. %>
+  <%# Careful: Turbo puts this text into the page as HTML, so it must never contain a name the user typed. %>
+  <button type="submit" class="btn btn-primary chat-send" data-chat-target="submit" data-turbo-submits-with="Sending...">
     Send <i class="fa-solid fa-paper-plane"></i>
   </button>
 <% end %>

@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 
 // Connects to data-controller="chat" (the chat page)
 export default class extends Controller {
-  static targets = ["messages", "form", "input"]
+  static targets = ["messages", "form", "input", "submit"]
 
   // When the chat page opens, jump to the newest message at the bottom.
   // Then keep watching the messages: whenever one is added or grows (the mentor typing), scroll down again.
@@ -29,7 +29,7 @@ export default class extends Controller {
     event.preventDefault() // stop Enter from adding a new line
     if (event.target.value.trim() === "") return // don't send empty messages
 
-    this.formTarget.requestSubmit() // same as clicking the Send button
+    this.formTarget.requestSubmit(this.submitTarget) // same as clicking the Send button
   }
 
   // Runs the moment the message is sent: empty the box straight away

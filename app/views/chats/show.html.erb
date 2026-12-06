@@ -36,5 +36,6 @@
     </div>
   </div>
 
+  <%= render "messages/quick_replies", replies: @chat.quick_replies %>
   <%= render "messages/form", chat: @chat, message: @message %>
 </div>

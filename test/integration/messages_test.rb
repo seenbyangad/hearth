@@ -95,4 +95,20 @@ class MessagesTest < ActionDispatch::IntegrationTest
     assert_equal({ role: :assistant, content: "*yawns* Oh, hello there." }, fake_ai.messages.first)
     assert_equal({ role: :user, content: "Hi Olive" }, fake_ai.messages.second)
   end
+
+  test "after a reply, a background job writes the quick reply buttons" do
+    with_fake_method(RubyLLM, :chat, ->(**) { FakeLLMChat.new("Okay.") }) do
+      assert_enqueued_with(job: QuickRepliesJob) do
+        post chat_messages_path(chats(:angad_bao)), params: { message: { content: "Hi" } }, as: :turbo_stream
+      end
+    end
+  end
+
+  test "no quick replies when the mentor couldn't answer" do
+    with_fake_method(RubyLLM, :chat, ->(**) { raise RubyLLM::Error, "AI is down" }) do
+      post chat_messages_path(chats(:angad_bao)), params: { message: { content: "Hello?" } }, as: :turbo_stream
+    end
+
+    assert_no_enqueued_jobs only: QuickRepliesJob
+  end
 end

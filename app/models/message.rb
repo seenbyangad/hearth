@@ -15,6 +15,12 @@ class Message < ApplicationRecord
     broadcast_replace_to chat, partial: "messages/message", locals: { message: self }
   end
 
+  # Shows this reply's quick reply buttons above the message box, live
+  def broadcast_quick_replies
+    broadcast_replace_to chat, target: "quick_replies", partial: "messages/quick_replies",
+                               locals: { replies: quick_replies }
+  end
+
   private
 
   def broadcast_append_to_chat

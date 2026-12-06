@@ -29,4 +29,17 @@ class ChatTest < ActiveSupport::TestCase
 
     assert_equal "Say hi to Pepper!", chat.preview
   end
+
+  test "quick replies: the mentor's starters in a new chat, then the buttons of the newest reply" do
+    olive = mentors(:olive)
+    olive.update!(starters: ["Quiz me", "I'm tired"])
+    chat = Chat.create!(title: "Chat with Olive", user: users(:angad), mentor: olive)
+    assert_equal ["Quiz me", "I'm tired"], chat.quick_replies
+
+    Message.create!(role: "user", content: "Hi", chat: chat)
+    assert_equal [], chat.quick_replies # waiting for Olive's reply
+
+    Message.create!(role: "assistant", content: "Hoo!", chat: chat, quick_replies: ["Help me revise"])
+    assert_equal ["Help me revise"], chat.quick_replies
+  end
 end

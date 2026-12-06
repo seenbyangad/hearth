@@ -63,4 +63,14 @@ class ChatsTest < ActionDispatch::IntegrationTest
     assert_response :not_found
     assert Chat.exists?(chats(:sam_bao).id)
   end
+
+  test "the chat page shows quick reply buttons that send their text" do
+    sign_in users(:angad)
+    messages(:bao_reply).update!(quick_replies: ["Give me a tiny step", "I feel better"])
+
+    get chat_path(chats(:angad_bao))
+
+    assert_select "#quick_replies button.quick-reply", count: 2
+    assert_select "#quick_replies button[data-action='chat#sendQuickReply'][data-chat-text-param='Give me a tiny step']"
+  end
 end

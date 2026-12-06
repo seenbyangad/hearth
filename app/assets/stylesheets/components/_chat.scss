@@ -92,6 +92,29 @@
   border-bottom-right-radius: 6px;
 }
 
+// Quick reply buttons, just above the message box (tap one to send it)
+.quick-replies {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-bottom: 10px;
+
+  &:empty { display: none; }
+}
+
+.quick-reply {
+  padding: 8px 16px;
+  border: 1px solid rgba($plum, 0.25);
+  border-radius: 50px;
+  background: white;
+  color: $plum;
+  font-weight: 700;
+  font-size: 0.9rem;
+
+  &:hover { background: $plum; color: white; }
+}
+
 // The rounded message box with the Send button inside it
 .chat-form {
   display: flex;

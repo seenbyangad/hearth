@@ -1,6 +1,6 @@
 # Version 5: Characters from one line, and quick replies
 
-Status: being built on `one-line-characters`
+Status: built on `one-line-characters`, waiting for Angad's review
 Branch: `one-line-characters` (starts from master, after versions 2 to 4 were merged)
 
 ## Story
@@ -49,11 +49,11 @@ The safety rules still come first and last, as in version 4.
 
 | What | When | Size | Cost |
 |------|------|------|------|
-| ✨ Write the rest | Each press | about 450 tokens in, 500 out (`gpt-4.1-mini`) | about $0.001 |
-| Quick replies | After each reply | about 350 in, 40 out | about $0.0002 |
+| ✨ Write the rest | Each press | measured: 597 tokens in, 258 out (`gpt-4.1-mini`) | about $0.0007 |
+| Quick replies | After each reply | measured: 257 in, 35 out | about $0.0002 |
 | Starters | Never | written by ✨ (characters) or by hand (village mentors) | free |
 
-So a chat of 20 messages costs about half a cent more than before. The ✨ answer is limited in length, and the one-line idea can be at most 200 characters.
+Prices from OpenAI's model page for `gpt-4.1-mini`: $0.40 per million tokens in, $1.60 per million out. So a chat of 20 messages costs about 0.3 of a cent more than before. The ✨ answer is limited in length, and the one-line idea can be at most 200 characters.
 
 ## Decisions I made (change any of them)
 - **Structured output:** the AI answers in a fixed JSON shape (OpenAI's "structured outputs", through `RubyLLM` `with_schema`), so every field is always there and no text parsing is needed.

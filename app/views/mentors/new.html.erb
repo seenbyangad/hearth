@@ -1,0 +1,14 @@
+<div class="character-form-page">
+  <%= link_to root_path, class: "btn btn-back" do %>
+    <i class="fa-solid fa-arrow-left"></i> Village
+  <% end %>
+
+  <div class="character-form-card">
+    <h1>Create a character</h1>
+    <p class="character-form-intro">
+      Can't find the mentor you need? Make your own. Describe who they are and Hearth will bring them to life.
+    </p>
+
+    <%= render "form", mentor: @mentor %>
+  </div>
+</div>

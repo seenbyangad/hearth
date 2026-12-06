@@ -1,0 +1,10 @@
+# Angad already has a chat with Bao. Sam has one too.
+angad_bao:
+  title: Chat with Bao
+  user: angad
+  mentor: bao
+
+sam_bao:
+  title: Chat with Bao
+  user: sam
+  mentor: bao

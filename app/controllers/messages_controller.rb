@@ -17,9 +17,9 @@ class MessagesController < ApplicationController
       # In the background: does the mentor need to remember something from this message? (see app/jobs/remember_job.rb)
       RememberJob.perform_later(@message)
 
-      # A fresh, empty message box
-      render turbo_stream: turbo_stream.replace("message_form", partial: "messages/form",
-                                                                locals: { chat: @chat, message: Message.new })
+      # All done. "204 No Content" tells Turbo there's nothing to change, so the message box stays as it is
+      # (it was already emptied when the message was sent, and anything typed since then is kept)
+      head :no_content
     else
       # Show the message box again with the error
       render turbo_stream: turbo_stream.replace("message_form", partial: "messages/form",
@@ -37,7 +37,11 @@ class MessagesController < ApplicationController
   # What this mentor remembers about the user (the newest 20), written as a sentence for the AI
   def memories_for_instructions
     memories = current_user.memories.where(mentor: @chat.mentor).order(created_at: :desc).limit(20)
-    return "" if memories.empty?
+    if memories.empty?
+      # Without this, mentors sometimes make up memories when asked "what do you remember about me?"
+      return "You don't remember anything about #{current_user.first_name} from earlier conversations yet. " \
+             "If they ask, say honestly that you're still getting to know them, and never make up memories."
+    end
 
     "Things you remember about #{current_user.first_name} from earlier conversations " \
       "(use them naturally when they help, don't list them): #{memories.map(&:content).join('; ')}."

@@ -2,6 +2,42 @@ ENV["RAILS_ENV"] ||= "test"
 require_relative "../config/environment"
 require "rails/test_help"
 
+# A pretend AI chat, so tests never call OpenAI (they stay free, fast and give the same answer every time).
+# It answers with the text we give it. When streaming, it sends the answer in small pieces, spaces included.
+class FakeLLMChat
+  Chunk = Struct.new(:content)
+
+  attr_reader :instructions, :messages
+
+  def initialize(answer)
+    @answer = answer
+    @messages = []
+  end
+
+  def with_instructions(text)
+    @instructions = text
+    self
+  end
+
+  def with_temperature(_temperature)
+    self
+  end
+
+  def add_message(role:, content:)
+    @messages << { role: role, content: content }
+  end
+
+  # Streaming: "Breathe in slowly" is sent as "Breathe", " ", "in", " ", "slowly"
+  def complete
+    @answer.scan(/\S+|\s+/).each { |piece| yield Chunk.new(piece) }
+  end
+
+  def ask(text)
+    @messages << { role: :user, content: text }
+    Chunk.new(@answer)
+  end
+end
+
 module ActiveSupport
   class TestCase
     # Run tests in parallel with specified workers
@@ -10,6 +46,22 @@ module ActiveSupport
     # Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.
     fixtures :all
 
-    # Add more helper methods to be used by all tests here...
+    # Swaps a method for a fake one while the block runs, then puts the real one back.
+    # Example: with_fake_method(RubyLLM, :chat, ->(**) { FakeLLMChat.new("Hi!") }) { ... }
+    # Careful: inside the fake, `self` is the object (RubyLLM), so prepare test data (like file_fixture) before.
+    def with_fake_method(object, method_name, fake)
+      original = object.method(method_name)
+      object.define_singleton_method(method_name, fake)
+      yield
+    ensure
+      object.define_singleton_method(method_name, original)
+    end
+  end
+end
+
+module ActionDispatch
+  class IntegrationTest
+    # Lets tests log in with sign_in(users(:angad))
+    include Devise::Test::IntegrationHelpers
   end
 end

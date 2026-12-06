@@ -51,4 +51,31 @@
       <% end %>
     <% end %>
   </div>
+
+  <%# Logged in: the characters I made, and a card to make a new one %>
+  <% if user_signed_in? %>
+    <h2 class="village-section-title">Your characters</h2>
+    <div class="mentor-grid">
+      <% @characters.each do |character| %>
+        <%= link_to mentor_path(character), class: "mentor-card" do %>
+          <%= mentor_avatar(character, "avatar-lg") %>
+          <div>
+            <h3 class="mentor-card-name"><%= character.name %></h3>
+            <p class="mentor-specialty"><%= character.specialty %></p>
+            <p class="mentor-tagline">“<%= character.tagline %>”</p>
+          </div>
+        <% end %>
+      <% end %>
+
+      <% if @characters.size < Mentor::MAX_CHARACTERS %>
+        <%= link_to new_mentor_path, class: "mentor-card create-character-card" do %>
+          <div class="create-character-plus"><i class="fa-solid fa-plus"></i></div>
+          <div>
+            <h3 class="mentor-card-name">Create a character</h3>
+            <p class="mentor-tagline">Make your own mentor, drawn by Hearth.</p>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
 </div>

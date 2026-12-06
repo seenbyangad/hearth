@@ -1,0 +1,10 @@
+# Test users. Both have the password "password".
+angad:
+  email: angad@example.com
+  first_name: Angad
+  encrypted_password: <%= Devise::Encryptor.digest(User, "password") %>
+
+sam:
+  email: sam@example.com
+  first_name: Sam
+  encrypted_password: <%= Devise::Encryptor.digest(User, "password") %>

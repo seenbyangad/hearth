@@ -123,3 +123,70 @@
 
   .profile-name { font-size: 2.3rem; }
 }
+
+// "Create a character" and "Edit": the form in a white card
+.character-form-page {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.character-form-card {
+  padding: 36px;
+  border-radius: 28px;
+  background: white;
+  box-shadow: 0 6px 24px rgba($plum-night, 0.06);
+
+  h1 { font-weight: 900; }
+  .btn-primary { width: 100%; margin-top: 8px; }
+}
+
+.character-form-intro {
+  margin-bottom: 24px;
+  color: $muted;
+}
+
+@media (max-width: 767px) {
+  .character-form-card { padding: 24px 20px; }
+}
+
+// A character's picture, with "Drawing Olive..." under it while Hearth draws
+.profile-photo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 10px;
+  max-width: 180px;
+  text-align: center;
+}
+
+.profile-photo-status {
+  margin: 0;
+  color: $muted;
+  font-size: 0.85rem;
+}
+
+// Buttons for my own character: Draw again, Edit, Delete
+.character-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+
+  form { display: inline; }
+}
+
+.btn-character-action {
+  border: 1px solid rgba($plum, 0.25);
+  border-radius: 50px;
+  background: white;
+  color: $plum;
+  font-weight: 700;
+
+  &:hover { background: $plum; color: white; }
+}
+
+@media (max-width: 767px) {
+  .profile-photo { max-width: none; }
+  .character-actions { justify-content: center; }
+}

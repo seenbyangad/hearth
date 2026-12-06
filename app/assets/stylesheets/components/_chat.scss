@@ -77,6 +77,7 @@
   border-radius: 24px;
   line-height: 1.45;
   white-space: pre-wrap; // keep the line breaks the AI writes
+  overflow-wrap: anywhere; // a very long word or link wraps instead of sticking out of the bubble
 }
 
 .chat-bubble-mentor {

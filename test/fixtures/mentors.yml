@@ -1,0 +1,24 @@
+# Two village mentors (like in db/seeds.rb)
+bao:
+  name: Bao
+  specialty: Calm
+  tagline: Here to help you slow down.
+  avatar: bao.svg
+  system_prompt: You are Bao, a calm and gentle mentor on Hearth.
+
+pepper:
+  name: Pepper
+  specialty: Cooking
+  tagline: Easy meals for one, no stress.
+  avatar: pepper.svg
+  system_prompt: You are Pepper, a cheerful cooking mentor on Hearth.
+
+# A character that Angad made (only Angad can see it)
+olive:
+  name: Olive
+  specialty: Studying
+  tagline: Small steps, big exams.
+  personality: A sleepy but wise owl who loves puns.
+  appearance: A sleepy owl with round glasses
+  system_prompt: You are Olive, a mentor on Hearth who helps with Studying.
+  user: angad

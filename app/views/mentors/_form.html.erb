@@ -1,0 +1,41 @@
+<%# The character form, used by "Create a character" (new) and "Edit" (edit) %>
+<%= simple_form_for mentor do |f| %>
+  <%# "You can have up to 10 characters" %>
+  <% if mentor.errors[:base].any? %>
+    <div class="alert alert-warning"><%= mentor.errors[:base].to_sentence %></div>
+  <% end %>
+
+  <%= f.input :name,
+              required: true,
+              label: "Name",
+              placeholder: "e.g. Olive",
+              input_html: { maxlength: 30, autofocus: true } %>
+  <%= f.input :specialty,
+              required: true,
+              label: "What do they help with?",
+              placeholder: "e.g. Studying",
+              hint: "One or two words, like Studying, Fitness or Making friends.",
+              input_html: { maxlength: 30 } %>
+  <%= f.input :tagline,
+              required: true,
+              label: "Their motto",
+              placeholder: "e.g. Small steps, big exams.",
+              hint: "One short line, shown under their name.",
+              input_html: { maxlength: 80 } %>
+  <%= f.input :personality,
+              required: true,
+              label: "Personality",
+              placeholder: "e.g. A sleepy but wise owl. Speaks softly, loves a good pun, and always breaks things into tiny steps.",
+              hint: "How do they talk and act? This is how the AI will play them.",
+              input_html: { rows: 4, maxlength: 1000 } %>
+  <%= f.input :appearance,
+              required: true,
+              label: "What do they look like?",
+              placeholder: "e.g. A sleepy owl with round glasses and a green scarf",
+              hint: "Hearth will draw them in the village style. Animals work best!",
+              input_html: { rows: 2, maxlength: 300 } %>
+
+  <%= f.button :submit, mentor.new_record? ? "Create #{mentor.name.presence || 'my character'}" : "Save changes",
+               class: "btn btn-primary btn-lg",
+               data: { turbo_submits_with: "Saving..." } %>
+<% end %>

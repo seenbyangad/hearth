@@ -163,3 +163,32 @@
 
 // The featured card is not a link anymore (its button is), so it doesn't move on hover
 .featured-card:hover { transform: none; }
+
+// "Your characters" under the village mentors
+.village-section-title {
+  margin: 40px 0 16px;
+  font-size: 1.4rem;
+  font-weight: 900;
+}
+
+// The dashed "+ Create a character" card
+.create-character-card {
+  border: 2px dashed rgba($plum, 0.3);
+  background: transparent;
+  box-shadow: none;
+
+  &:hover { border-color: $plum; }
+}
+
+.create-character-plus {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: rgba($plum, 0.08);
+  color: $plum;
+  font-size: 2rem;
+}

@@ -38,6 +38,13 @@
                         form: { data: { turbo_confirm: "Draw #{@mentor.name} again? The new picture replaces the old one." } } do %>
             <i class="fa-solid fa-paintbrush"></i> Draw again
           <% end %>
+          <%= link_to edit_mentor_path(@mentor), class: "btn btn-character-action" do %>
+            <i class="fa-solid fa-pen"></i> Edit
+          <% end %>
+          <%= button_to mentor_path(@mentor), method: :delete, class: "btn btn-character-action",
+                        form: { data: { turbo_confirm: "Delete #{@mentor.name}? Your chat with #{@mentor.name} and everything #{@mentor.name} remembers will be deleted too." } } do %>
+            <i class="fa-regular fa-trash-can"></i> Delete
+          <% end %>
         </div>
       <% end %>
     </div>

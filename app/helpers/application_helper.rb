@@ -12,8 +12,8 @@ module ApplicationHelper
       image_tag("avatars/#{mentor.avatar}", alt: mentor.name, class: "mentor-avatar #{size_class}")
     else
       drawing_class = mentor.drawing? ? "mentor-avatar-drawing" : ""
-      content_tag(:div, mentor.name.first.upcase, class: "mentor-avatar mentor-avatar-letter #{drawing_class} #{size_class}",
-                                                  title: mentor.name)
+      content_tag(:div, mentor.name.first.upcase,
+                  class: "mentor-avatar mentor-avatar-letter #{drawing_class} #{size_class}", title: mentor.name)
     end
   end
 end

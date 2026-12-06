@@ -43,6 +43,31 @@ class MentorsController < ApplicationController
     end
   end
 
+  # "Edit": only for my own characters
+  def edit
+    @mentor = current_user.characters.find(params[:id])
+  end
+
+  def update
+    @mentor = current_user.characters.find(params[:id])
+
+    if @mentor.update(character_params)
+      # A new look needs a new picture
+      @mentor.draw_picture if @mentor.saved_change_to_appearance?
+      redirect_to mentor_path(@mentor), notice: "#{@mentor.name} is updated."
+    else
+      render :edit, status: :unprocessable_entity
+    end
+  end
+
+  # "Delete": also deletes my chat with this character and everything they remember (dependent: :destroy)
+  def destroy
+    @mentor = current_user.characters.find(params[:id])
+    @mentor.destroy
+
+    redirect_to root_path, notice: "#{@mentor.name} has left the village.", status: :see_other
+  end
+
   # "Draw again": a new picture for one of my characters
   def redraw
     @mentor = current_user.characters.find(params[:id])

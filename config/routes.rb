@@ -2,7 +2,7 @@ Rails.application.routes.draw do
   devise_for :users
   root to: "mentors#index" # the village is the home page (anyone can look around)
 
-  resources :mentors, only: [:index, :show, :new, :create] do
+  resources :mentors, only: [:index, :show, :new, :create, :edit, :update, :destroy] do
     resources :chats, only: [:create]
     # "Draw again" on a character's page: POST /mentors/:id/redraw
     member do

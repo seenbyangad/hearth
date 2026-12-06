@@ -1,0 +1,14 @@
+<div class="character-form-page">
+  <%= link_to mentor_path(@mentor), class: "btn btn-back" do %>
+    <i class="fa-solid fa-arrow-left"></i> <%= @mentor.name_was %>
+  <% end %>
+
+  <div class="character-form-card">
+    <h1>Edit <%= @mentor.name_was %></h1>
+    <p class="character-form-intro">
+      If you change what they look like, Hearth will draw them again.
+    </p>
+
+    <%= render "form", mentor: @mentor %>
+  </div>
+</div>

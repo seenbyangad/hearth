@@ -17,6 +17,13 @@ class ChatTest < ActiveSupport::TestCase
     assert_equal "That sounds like a lot. Let's take one small step.", chats(:angad_bao).preview
   end
 
+  test "the preview hides the stars of **bold** and *italics*" do
+    chat = chats(:angad_bao)
+    Message.create!(role: "assistant", content: "*smiles* You did **great**.", chat: chat)
+
+    assert_equal "smiles You did great.", chat.preview
+  end
+
   test "the preview says hi when there are no messages yet" do
     chat = Chat.create!(title: "Chat with Pepper", user: users(:angad), mentor: mentors(:pepper))
 

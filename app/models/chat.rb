@@ -12,7 +12,7 @@ class Chat < ApplicationRecord
     last_message = messages.order(:created_at).last
 
     if last_message
-      last_message.content.truncate(60)
+      last_message.content.delete("*").truncate(60) # no **bold** or *italics* stars in the short preview
     else
       "Say hi to #{mentor.name}!"
     end

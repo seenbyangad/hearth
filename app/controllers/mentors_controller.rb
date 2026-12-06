@@ -53,6 +53,33 @@ class MentorsController < ApplicationController
     end
   end
 
+  # "✨ Write the rest": the AI writes every field from one line (see app/models/character_writer.rb).
+  # Nothing is saved: we send back the same form, filled in, and the user can change anything before Create.
+  def write
+    @mentor = Mentor.new(character_params) # keeps what was already typed, like a name
+    @idea = params[:idea].to_s.strip.first(200)
+
+    if current_user.characters.count >= Mentor::MAX_CHARACTERS
+      @write_error = "You can have up to #{Mentor::MAX_CHARACTERS} characters. Delete one to make room for a new one."
+    elsif @idea.blank?
+      @write_error = "Write one line about your character first."
+    else
+      fields = CharacterWriter.write(@idea, name: @mentor.name)
+
+      if fields
+        @mentor.assign_attributes(fields.slice("name", "specialty", "tagline", "personality",
+                                               "appearance", "greeting", "starters"))
+      else
+        @write_error = "Hearth couldn't write the character right now. Try again, or fill it in yourself."
+      end
+    end
+
+    # Swap the form on the page for the filled-in one (Turbo Stream, no page reload)
+    render turbo_stream: turbo_stream.replace("character_form", partial: "mentors/form",
+                                                                locals: { mentor: @mentor, idea: @idea,
+                                                                          write_error: @write_error })
+  end
+
   # "Edit": only for my own characters
   def edit
     @mentor = current_user.characters.find(params[:id])

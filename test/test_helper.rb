@@ -23,6 +23,16 @@ class FakeLLMChat
     self
   end
 
+  # The fixed answer shape (see app/models/character_writer.rb): we keep it so tests can check it
+  def with_schema(schema)
+    @schema = schema
+    self
+  end
+
+  def with_max_output_tokens(_tokens)
+    self
+  end
+
   def add_message(role:, content:)
     @messages << { role: role, content: content }
   end

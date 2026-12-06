@@ -4,6 +4,10 @@ Rails.application.routes.draw do
 
   resources :mentors, only: [:index, :show, :new, :create, :edit, :update, :destroy] do
     resources :chats, only: [:create]
+    # "✨ Write the rest": fills in the Create a character form from one line (nothing is saved)
+    collection do
+      post :write
+    end
     # "Draw again" on a character's page: POST /mentors/:id/redraw
     member do
       post :redraw

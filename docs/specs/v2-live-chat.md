@@ -1,6 +1,6 @@
 # Version 2: Live chat
 
-Status: draft, waiting for Angad's OK
+Status: built on `live-chat`, waiting for Angad's review
 Branch: `live-chat` (start from `master` after design v1 is merged)
 
 ## Story

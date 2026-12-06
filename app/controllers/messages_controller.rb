@@ -37,7 +37,11 @@ class MessagesController < ApplicationController
   # What this mentor remembers about the user (the newest 20), written as a sentence for the AI
   def memories_for_instructions
     memories = current_user.memories.where(mentor: @chat.mentor).order(created_at: :desc).limit(20)
-    return "" if memories.empty?
+    if memories.empty?
+      # Without this, mentors sometimes make up memories when asked "what do you remember about me?"
+      return "You don't remember anything about #{current_user.first_name} from earlier conversations yet. " \
+             "If they ask, say honestly that you're still getting to know them, and never make up memories."
+    end
 
     "Things you remember about #{current_user.first_name} from earlier conversations " \
       "(use them naturally when they help, don't list them): #{memories.map(&:content).join('; ')}."

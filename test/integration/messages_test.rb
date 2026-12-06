@@ -34,6 +34,19 @@ class MessagesTest < ActionDispatch::IntegrationTest
                  fake_ai.messages.map { |message| message[:content] }
   end
 
+  test "a mentor with no memories of me is told so, so it doesn't make any up" do
+    sign_in users(:sam) # Sam hasn't told Bao anything yet
+    fake_ai = FakeLLMChat.new("Okay.")
+
+    with_fake_method(RubyLLM, :chat, ->(**) { fake_ai }) do
+      post chat_messages_path(chats(:sam_bao)), params: { message: { content: "What do you remember about me?" } },
+                                                as: :turbo_stream
+    end
+
+    assert_includes fake_ai.instructions, "You don't remember anything about"
+    assert_includes fake_ai.instructions, "never make up memories"
+  end
+
   test "after the reply, a background job checks what to remember" do
     with_fake_method(RubyLLM, :chat, ->(**) { FakeLLMChat.new("Okay.") }) do
       assert_enqueued_with(job: RememberJob) do

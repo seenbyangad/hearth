@@ -14,7 +14,8 @@ class MessagesTest < ActionDispatch::IntegrationTest
       post chat_messages_path(chats(:angad_bao)), params: { message: { content: "I can't sleep" } }, as: :turbo_stream
     end
 
-    assert_response :success
+    # "No content": the page keeps its message box, so anything typed while the mentor replied isn't wiped
+    assert_response :no_content
     reply = chats(:angad_bao).messages.order(:created_at).last
     assert_equal "assistant", reply.role
     assert_equal "Breathe in for 4 seconds.", reply.content

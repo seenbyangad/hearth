@@ -1,5 +1,5 @@
 <%# The message box. Enter sends the message (see app/javascript/controllers/chat_controller.js) %>
-<%# The id lets the controller swap in a fresh, empty box after sending (see MessagesController) %>
+<%# The id lets the controller show the box again with an error message (see MessagesController) %>
 <%= simple_form_for [chat, message], html: { id: "message_form", class: "chat-form", data: { chat_target: "form", action: "turbo:submit-start->chat#clearInput" } } do |f| %>
   <%= f.input :content,
               label: false,

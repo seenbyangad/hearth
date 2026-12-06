@@ -17,9 +17,9 @@ class MessagesController < ApplicationController
       # In the background: does the mentor need to remember something from this message? (see app/jobs/remember_job.rb)
       RememberJob.perform_later(@message)
 
-      # A fresh, empty message box
-      render turbo_stream: turbo_stream.replace("message_form", partial: "messages/form",
-                                                                locals: { chat: @chat, message: Message.new })
+      # All done. "204 No Content" tells Turbo there's nothing to change, so the message box stays as it is
+      # (it was already emptied when the message was sent, and anything typed since then is kept)
+      head :no_content
     else
       # Show the message box again with the error
       render turbo_stream: turbo_stream.replace("message_form", partial: "messages/form",

@@ -1,6 +1,6 @@
 # Version 1: The Hearth look
 
-Status: built and tested by Angad, in review (pull request)
+Status: done, merged (PR #13)
 Branch: `design-v1`
 
 ## Story

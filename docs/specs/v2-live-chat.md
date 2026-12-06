@@ -1,6 +1,6 @@
 # Version 2: Live chat
 
-Status: built on `live-chat`, waiting for Angad's review
+Status: done, tested by Angad and merged (PR #14)
 Branch: `live-chat` (start from `master` after design v1 is merged)
 
 ## Story

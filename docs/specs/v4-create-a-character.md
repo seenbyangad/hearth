@@ -1,6 +1,6 @@
 # Version 4: Create a character
 
-Status: built on `create-character` while Angad was away, waiting for Angad's review
+Status: done, tested by Angad and merged (PR #16)
 Branch: `create-character` (starts from `memories`, so merge versions 2 and 3 first)
 
 ## Story
@@ -112,7 +112,7 @@ A separate AI agent tested everything in the browser and against the real AI. Ev
 - On phones the sidebar is hidden, so a chat can only be deleted from the chat page itself.
 - A character's picture has a long secret URL: anyone you give that exact link to can see the picture.
 - If you change the look while Hearth is still drawing, it draws twice (about $0.006 extra).
-- **A decision for Angad:** when someone says they're thinking about hurting themselves, the mentor gives the crisis helpline answer (good), but the memory check may also save "Is thinking about hurting themselves" as a memory and show it in a 💭 note. Should sensitive things like that be remembered?
+- **Decided by Angad: sensitive things are not remembered.** The mentor still answers self-harm or danger with the crisis helpline, but the memory check never saves them (done after this version, on the `security-and-memory-care` branch).
 
 ## How Angad will test it (about 10 minutes)
 

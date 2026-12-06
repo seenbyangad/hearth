@@ -162,3 +162,15 @@
   0%, 60%, 100% { transform: translateY(0); }
   30% { transform: translateY(-5px); opacity: 1; }
 }
+
+// "💭 Bao will remember: ..." under the mentor's reply
+.chat-memory-note {
+  align-self: center;
+  max-width: 85%;
+  padding: 6px 14px;
+  border-radius: 50px;
+  background: rgba($plum, 0.06);
+  color: $muted;
+  font-size: 0.85rem;
+  text-align: center;
+}

@@ -14,6 +14,8 @@ class MentorsController < ApplicationController
     if user_signed_in?
       # My one chat with this mentor (nil if I haven't talked to them yet)
       @chat = current_user.chats.find_by(mentor: @mentor)
+      # What this mentor remembers about me, newest first
+      @memories = current_user.memories.where(mentor: @mentor).order(created_at: :desc)
     else
       # After signing up or logging in, Devise brings the visitor back to this mentor's page
       store_location_for(:user, mentor_path(@mentor))

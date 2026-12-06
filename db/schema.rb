@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_06_140414) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_06_141335) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -23,6 +23,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_140414) do
     t.index ["mentor_id"], name: "index_chats_on_mentor_id"
     t.index ["user_id", "mentor_id"], name: "index_chats_on_user_id_and_mentor_id", unique: true
     t.index ["user_id"], name: "index_chats_on_user_id"
+  end
+
+  create_table "memories", force: :cascade do |t|
+    t.string "content"
+    t.bigint "user_id", null: false
+    t.bigint "mentor_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["mentor_id"], name: "index_memories_on_mentor_id"
+    t.index ["user_id"], name: "index_memories_on_user_id"
   end
 
   create_table "mentors", force: :cascade do |t|
@@ -59,5 +69,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_140414) do
 
   add_foreign_key "chats", "mentors"
   add_foreign_key "chats", "users"
+  add_foreign_key "memories", "mentors"
+  add_foreign_key "memories", "users"
   add_foreign_key "messages", "chats"
 end

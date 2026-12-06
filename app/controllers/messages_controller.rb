@@ -14,6 +14,9 @@ class MessagesController < ApplicationController
 
       stream_mentor_reply
 
+      # In the background: does the mentor need to remember something from this message? (see app/jobs/remember_job.rb)
+      RememberJob.perform_later(@message)
+
       # A fresh, empty message box
       render turbo_stream: turbo_stream.replace("message_form", partial: "messages/form",
                                                                 locals: { chat: @chat, message: Message.new })
@@ -31,6 +34,15 @@ class MessagesController < ApplicationController
     params.require(:message).permit(:content)
   end
 
+  # What this mentor remembers about the user (the newest 20), written as a sentence for the AI
+  def memories_for_instructions
+    memories = current_user.memories.where(mentor: @chat.mentor).order(created_at: :desc).limit(20)
+    return "" if memories.empty?
+
+    "Things you remember about #{current_user.first_name} from earlier conversations " \
+      "(use them naturally when they help, don't list them): #{memories.map(&:content).join('; ')}."
+  end
+
   # Asks the AI and shows its reply word by word on the chat page
   def stream_mentor_reply
     # An empty mentor message: it shows up as the typing dots
@@ -40,7 +52,8 @@ class MessagesController < ApplicationController
 
     llm_chat.with_instructions(
       "#{@chat.mentor.system_prompt} " \
-      "The person you are talking to is called #{current_user.first_name}."
+      "The person you are talking to is called #{current_user.first_name}. " \
+      "#{memories_for_instructions}"
     )
 
     # The whole conversation so far, so the mentor remembers what was said in this chat

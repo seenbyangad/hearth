@@ -7,7 +7,8 @@
   <section class="profile-card">
     <%= mentor_avatar(@mentor, "avatar-xl") %>
     <div>
-      <p class="mentor-specialty"><%= @mentor.specialty %></p>
+      <%# Characters say who made them %>
+      <p class="mentor-specialty"><%= "Your character · " if @mentor.character? %><%= @mentor.specialty %></p>
       <h1 class="profile-name"><%= @mentor.name %></h1>
       <p class="profile-tagline">“<%= @mentor.tagline %>”</p>
 

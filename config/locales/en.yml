@@ -29,3 +29,10 @@
 
 en:
   hello: "Hello world"
+  # Friendlier field names in error messages ("Motto can't be blank" instead of "Tagline can't be blank")
+  activerecord:
+    attributes:
+      mentor:
+        specialty: "Help with"
+        tagline: "Motto"
+        appearance: "Look"

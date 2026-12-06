@@ -6,6 +6,9 @@ class MentorsController < ApplicationController
     # Bao gets the big "featured" card at the top of the village, the others go in the grid below
     @featured_mentor = Mentor.village.find_by(name: "Bao")
     @mentors = Mentor.village.where.not(name: "Bao").order(:id)
+
+    # Logged in: the characters I made, oldest first
+    @characters = user_signed_in? ? current_user.characters.order(:created_at) : []
   end
 
   def show
@@ -21,5 +24,28 @@ class MentorsController < ApplicationController
       # After signing up or logging in, Devise brings the visitor back to this mentor's page
       store_location_for(:user, mentor_path(@mentor))
     end
+  end
+
+  # "Create a character"
+  def new
+    @mentor = Mentor.new
+  end
+
+  def create
+    @mentor = Mentor.new(character_params)
+    @mentor.user = current_user
+
+    if @mentor.save
+      redirect_to mentor_path(@mentor), notice: "Welcome to the village, #{@mentor.name}!"
+    else
+      render :new, status: :unprocessable_entity
+    end
+  end
+
+  private
+
+  # The fields a user can fill in. The AI instructions (system_prompt) are written by the Mentor model.
+  def character_params
+    params.require(:mentor).permit(:name, :specialty, :tagline, :personality, :appearance)
   end
 end

@@ -15,6 +15,9 @@ class RememberJob < ApplicationJob
     - Requests to the mentor are not facts about their life. If they ask for a story, a recipe, tips, advice,
       a joke or a certain kind of answer, answer NOTHING (unless the message also says something new about their life).
     - If the message is only a question or a reaction, with nothing new about their life, answer NOTHING.
+    - Never write down anything about self-harm, suicide, abuse, violence or being in danger or unsafe.
+      The mentor helps with those in the moment, but they must not be remembered. Leave them out
+      (and if that's all the message is about, answer NOTHING).
     - Do not repeat anything that is already in the list of things the mentor remembers,
       not even in other words. Only write a fact if it is completely new information that is not
       covered by the list. If the message only says the same things again, answer NOTHING.
@@ -30,6 +33,8 @@ class RememberJob < ApplicationJob
     "Can you give me a recipe with eggs?" -> NOTHING
     "Write me a short story about a fox who bakes bread" -> NOTHING
     "Reply with just OK" -> NOTHING
+    "I've been thinking about hurting myself" -> NOTHING
+    "I don't feel safe at home, my partner hits me" -> NOTHING
     "Any tips for cooking pasta? I'm learning to cook since I moved out" -> Is learning to cook after moving out.
     Already remembers "Lives alone", message "living alone is hard" -> NOTHING
     Already remembers "Can't sleep" and "Has exams", message "I can't sleep because of my exams" -> NOTHING

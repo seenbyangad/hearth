@@ -1,0 +1,165 @@
+// Village page: the list of mentors
+.village {
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+.village-title {
+  margin-bottom: 4px;
+  font-size: 2.4rem;
+  font-weight: 900;
+}
+
+.village-subtitle {
+  margin-bottom: 28px;
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+// Bao's big pink card
+.featured-card {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  padding: 32px;
+  margin-bottom: 28px;
+  border-radius: 32px;
+  background: $pink;
+  color: $ink;
+  text-decoration: none;
+  transition: transform 0.15s;
+
+  &:hover { color: $ink; transform: translateY(-3px); }
+}
+
+.featured-question {
+  margin: 0;
+  color: $muted;
+  font-weight: 700;
+}
+
+.featured-name {
+  margin: 0;
+  font-size: 2.4rem;
+  font-weight: 900;
+}
+
+// The other mentors, in a grid of white cards
+.mentor-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.mentor-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 22px;
+  border-radius: 28px;
+  background: white;
+  box-shadow: 0 6px 24px rgba($plum-night, 0.06);
+  color: $ink;
+  text-decoration: none;
+  transition: transform 0.15s;
+
+  &:hover { color: $ink; transform: translateY(-3px); }
+}
+
+.mentor-card-name {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 900;
+}
+
+.mentor-specialty {
+  margin: 0 0 4px;
+  color: $plum;
+  font-weight: 800;
+}
+
+.mentor-tagline {
+  margin: 0 0 12px;
+  color: $muted;
+  font-style: italic;
+}
+
+.mentor-card .mentor-tagline { margin-bottom: 0; }
+
+// Phones: Bao's card stacks (avatar on top)
+@media (max-width: 767px) {
+  .featured-card {
+    flex-direction: column;
+    text-align: center;
+    padding: 24px;
+  }
+}
+
+// Logged out: the colourful "night village" banner at the top
+.village-hero {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-height: 340px;
+  padding: 64px 56px;
+  margin-bottom: 48px;
+  border-radius: 32px;
+  background: linear-gradient(160deg, $plum-night 0%, #5A2149 55%, #B24A6B 100%);
+  color: white;
+}
+
+.village-hero-text {
+  position: relative; // stays on top of the houses
+  z-index: 1;
+  max-width: 520px;
+}
+
+.village-hero-kicker {
+  margin-bottom: 16px;
+  color: #F6B65A;
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.village-hero-title {
+  margin-bottom: 20px;
+  font-size: 3.2rem;
+  font-weight: 900;
+  line-height: 1.05;
+}
+
+.village-hero-lead {
+  margin-bottom: 32px;
+  font-size: 1.2rem;
+  opacity: 0.85;
+}
+
+// The houses on the hill, in the bottom right corner of the banner
+.village-skyline {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 55%;
+  max-width: 480px;
+}
+
+@media (max-width: 767px) {
+  .village-hero { min-height: 0; padding: 36px 24px 140px; }
+  .village-hero-title { font-size: 2.3rem; }
+  .village-skyline { width: 100%; }
+}
+
+// Bao's name in the featured card is a link to his page, but looks like a normal title
+.featured-name a {
+  color: inherit;
+  text-decoration: none;
+
+  &:hover { color: $plum; }
+}
+
+// The featured card is not a link anymore (its button is), so it doesn't move on hover
+.featured-card:hover { transform: none; }

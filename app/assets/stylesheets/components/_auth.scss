@@ -1,0 +1,12 @@
+// Log in and Sign up: the form sits in a white card in the middle of the page
+.auth-card {
+  max-width: 440px;
+  margin: 40px auto;
+  padding: 36px;
+  border-radius: 28px;
+  background: white;
+  box-shadow: 0 6px 24px rgba($plum-night, 0.06);
+
+  h2 { margin-bottom: 20px; font-weight: 900; }
+  .form-actions .btn { width: 100%; margin: 8px 0 16px; }
+}

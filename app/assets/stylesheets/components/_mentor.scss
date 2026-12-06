@@ -1,8 +1,11 @@
-// Mentor emoji avatars
+// Round mentor avatar pictures, in different sizes
 .mentor-avatar {
-  font-size: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
 }
 
-.mentor-avatar-big {
-  font-size: 120px;
-}
+.avatar-sm { width: 32px; height: 32px; }
+.avatar-md { width: 48px; height: 48px; }
+.avatar-lg { width: 88px; height: 88px; }
+.avatar-xl { width: 150px; height: 150px; }

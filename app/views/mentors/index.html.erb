@@ -1,16 +1,54 @@
-<h1>Hi <%= current_user.first_name %> 👋</h1>
-<p>Who do you need today?</p>
+<div class="village">
+  <% if user_signed_in? %>
+    <h1 class="village-title">Hi <%= current_user.first_name %> 👋</h1>
+    <p class="village-subtitle">Who do you need today?</p>
+  <% else %>
+    <%# Visitors: a colourful "night village" banner that explains Hearth %>
+    <section class="village-hero">
+      <div class="village-hero-text">
+        <p class="village-hero-kicker">A village of AI mentors</p>
+        <h1 class="village-hero-title">Mentors who remember you.</h1>
+        <p class="village-hero-lead">For life on your own, one small step at a time.</p>
+        <%= link_to "Join the village", new_user_registration_path, class: "btn btn-light btn-lg" %>
+      </div>
+      <%= render "mentors/village_skyline" %>
+    </section>
+    <h2 class="village-subtitle">Meet the residents</h2>
+  <% end %>
 
-<div class="row">
-  <% @mentors.each do |mentor| %>
-    <div class="col-6 col-md-4 mb-4">
-      <%= link_to mentor_path(mentor), class: "text-decoration-none text-dark" do %>
-        <div class="card text-center p-3 h-100">
-          <div class="mentor-avatar"><%= mentor.avatar %></div>
-          <h5 class="mt-2 mb-0"><%= mentor.name %></h5>
-          <small class="text-muted"><%= mentor.specialty %></small>
-        </div>
+  <%# The featured mentor (Bao): a big pink card %>
+  <% if @featured_mentor %>
+    <div class="featured-card">
+      <%= link_to mentor_path(@featured_mentor) do %>
+        <%= mentor_avatar(@featured_mentor, "avatar-xl") %>
       <% end %>
+      <div>
+        <p class="featured-question">Feeling stressed?</p>
+        <h2 class="featured-name"><%= link_to @featured_mentor.name, mentor_path(@featured_mentor) %></h2>
+        <p class="mentor-specialty"><%= @featured_mentor.specialty %></p>
+        <p class="mentor-tagline">“<%= @featured_mentor.tagline %>”</p>
+        <% if user_signed_in? %>
+          <%# Logged in: start a new chat right away %>
+          <%= button_to "Talk to #{@featured_mentor.name}", mentor_chats_path(@featured_mentor), class: "btn btn-primary" %>
+        <% else %>
+          <%# Logged out: you need an account first (like Dippy) %>
+          <%= link_to "Talk to #{@featured_mentor.name}", new_user_registration_path, class: "btn btn-primary" %>
+        <% end %>
+      </div>
     </div>
   <% end %>
+
+  <%# All the other mentors: one card each %>
+  <div class="mentor-grid">
+    <% @mentors.each do |mentor| %>
+      <%= link_to mentor_path(mentor), class: "mentor-card" do %>
+        <%= mentor_avatar(mentor, "avatar-lg") %>
+        <div>
+          <h3 class="mentor-card-name"><%= mentor.name %></h3>
+          <p class="mentor-specialty"><%= mentor.specialty %></p>
+          <p class="mentor-tagline">“<%= mentor.tagline %>”</p>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
 </div>

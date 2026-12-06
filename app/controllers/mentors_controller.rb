@@ -1,14 +1,22 @@
 class MentorsController < ApplicationController
-  # GET /mentors
+  # Like Dippy: anyone can look at the mentors. You only need an account to chat.
+  skip_before_action :authenticate_user!, only: [:index, :show]
+
   def index
-    @mentors = Mentor.all
+    # Bao gets the big "featured" card at the top of the village, the others go in the grid below
+    @featured_mentor = Mentor.find_by(name: "Bao")
+    @mentors = Mentor.where.not(name: "Bao").order(:id)
   end
 
-  # GET /mentors/:id
   def show
     @mentor = Mentor.find(params[:id])
 
-    # My past chats with this mentor, newest first
-    @chats = current_user.chats.where(mentor: @mentor).order(created_at: :desc)
+    if user_signed_in?
+      @chats = current_user.chats.where(mentor: @mentor).order(created_at: :desc)
+    else
+      @chats = []
+      # After signing up or logging in, Devise brings the visitor back to this mentor's page
+      store_location_for(:user, mentor_path(@mentor))
+    end
   end
 end

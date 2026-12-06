@@ -24,10 +24,13 @@
   </head>
 
   <body>
-    <%= render "shared/navbar" %>
-    <%= render "shared/flashes" %>
-    <div class="container my-4">
-      <%= yield %>
+    <%# The web app layout: the sidebar on the left and the page on the right (logged in or not, like Dippy) %>
+    <div class="app-layout">
+      <%= render "shared/sidebar" %>
+      <main class="app-main">
+        <%= render "shared/flashes" %>
+        <%= yield %>
+      </main>
     </div>
   </body>
 </html>

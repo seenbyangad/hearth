@@ -1,6 +1,6 @@
 Rails.application.routes.draw do
   devise_for :users
-  root to: "pages#home"
+  root to: "mentors#index" # the village is the home page (anyone can look around)
 
   resources :mentors, only: [:index, :show] do
     resources :chats, only: [:create]

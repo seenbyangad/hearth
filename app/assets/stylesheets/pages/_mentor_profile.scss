@@ -82,6 +82,36 @@
   }
 }
 
+// "What Bao remembers about you": one white row per memory, with a Forget button
+.profile-memories {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.profile-memory {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 12px 12px 20px;
+  border-radius: 18px;
+  background: white;
+  color: $ink;
+}
+
+.profile-memories-empty { color: $muted; }
+
+.btn-forget {
+  flex-shrink: 0;
+  border: 1px solid rgba($plum, 0.25);
+  border-radius: 50px;
+  background: transparent;
+  color: $plum;
+
+  &:hover { background: $plum; color: white; }
+}
+
 // Phones: the card stacks (avatar on top)
 @media (max-width: 767px) {
   .profile-card {

@@ -45,4 +45,22 @@
       <p><%= @mentor.name %> is an AI mentor, not a doctor or a therapist.</p>
     </div>
   </div>
+
+  <%# Logged in: what this mentor remembers about me, and a button to make them forget %>
+  <% if user_signed_in? %>
+    <h2 class="profile-section-title mt-5">What <%= @mentor.name %> remembers about you</h2>
+    <% if @memories.empty? %>
+      <p class="profile-memories-empty">Nothing yet. As you chat, <%= @mentor.name %> will remember the important things you share.</p>
+    <% else %>
+      <div class="profile-memories">
+        <% @memories.each do |memory| %>
+          <div class="profile-memory">
+            <span>💭 <%= memory.content %></span>
+            <%= button_to "Forget", memory_path(memory), method: :delete, class: "btn btn-sm btn-forget",
+                          form: { data: { turbo_confirm: "Forget this? #{@mentor.name} won't remember it anymore." } } %>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
 </div>

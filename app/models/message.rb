@@ -1,7 +1,23 @@
 class Message < ApplicationRecord
-  belongs_to :chat
+  # touch: true updates the chat's updated_at, so the newest chat goes to the top of the sidebar
+  belongs_to :chat, touch: true
 
   # "user" = written by the person, "assistant" = written by the mentor (the AI)
   validates :role, inclusion: { in: ["user", "assistant"] }
-  validates :content, presence: true
+  # The mentor's message starts empty (the typing dots) and fills up while the AI writes it
+  validates :content, presence: true, if: -> { role == "user" }
+
+  # As soon as a message is saved, add it to the chat page (live, through Action Cable)
+  after_create_commit :broadcast_append_to_chat
+
+  # Redraws this bubble on the chat page. Called for every new piece of the mentor's reply.
+  def broadcast_update
+    broadcast_replace_to chat, partial: "messages/message", locals: { message: self }
+  end
+
+  private
+
+  def broadcast_append_to_chat
+    broadcast_append_to chat, target: "messages", partial: "messages/message", locals: { message: self }
+  end
 end

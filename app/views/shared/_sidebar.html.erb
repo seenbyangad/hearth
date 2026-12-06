@@ -15,21 +15,29 @@
   </nav>
 
   <% if user_signed_in? %>
-    <%# My most recent chats, newest first. The chat that is open right now is highlighted. %>
+    <%# One chat per mentor. The chat with the newest message is at the top, and the open chat is highlighted. %>
     <p class="sidebar-label">Recent chats</p>
     <div class="sidebar-chats">
-      <% recent_chats = current_user.chats.includes(:mentor).order(created_at: :desc).limit(15) %>
+      <% recent_chats = current_user.chats.includes(:mentor).order(updated_at: :desc) %>
       <% if recent_chats.empty? %>
         <p class="sidebar-empty">No chats yet. Pick a mentor in the village!</p>
       <% end %>
       <% recent_chats.each do |chat| %>
-        <%= link_to chat_path(chat), class: "sidebar-chat #{'active' if current_page?(chat_path(chat))}" do %>
-          <%= mentor_avatar(chat.mentor, "avatar-sm") %>
-          <div class="sidebar-chat-text">
-            <div class="sidebar-chat-name"><%= chat.mentor.name %></div>
-            <div class="sidebar-chat-title"><%= chat.title %></div>
-          </div>
-        <% end %>
+        <%# The link and the trash button sit side by side (a button can't go inside a link) %>
+        <div class="sidebar-chat-item">
+          <%= link_to chat_path(chat), class: "sidebar-chat #{'active' if current_page?(chat_path(chat))}" do %>
+            <%= mentor_avatar(chat.mentor, "avatar-sm") %>
+            <div class="sidebar-chat-text">
+              <div class="sidebar-chat-name"><%= chat.mentor.name %></div>
+              <div class="sidebar-chat-preview"><%= chat.preview %></div>
+            </div>
+          <% end %>
+          <%# Only shows when the mouse is over the chat (see _sidebar.scss) %>
+          <%= button_to chat_path(chat), method: :delete, class: "sidebar-chat-delete", title: "Delete chat",
+                        form: { data: { turbo_confirm: "Delete your chat with #{chat.mentor.name}? This can't be undone." } } do %>
+            <i class="fa-regular fa-trash-can"></i>
+          <% end %>
+        </div>
       <% end %>
     </div>
 

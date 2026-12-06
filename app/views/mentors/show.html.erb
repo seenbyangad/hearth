@@ -12,7 +12,12 @@
       <p class="profile-tagline">“<%= @mentor.tagline %>”</p>
 
       <% if user_signed_in? %>
-        <%= button_to "Talk to #{@mentor.name}", mentor_chats_path(@mentor), class: "btn btn-primary btn-lg" %>
+        <%# Opens my chat with this mentor, or starts it the first time %>
+        <% if @chat %>
+          <%= button_to "Continue your chat with #{@mentor.name}", mentor_chats_path(@mentor), class: "btn btn-primary btn-lg" %>
+        <% else %>
+          <%= button_to "Talk to #{@mentor.name}", mentor_chats_path(@mentor), class: "btn btn-primary btn-lg" %>
+        <% end %>
       <% else %>
         <%# Visitors need an account first, so the mentor can remember them %>
         <%= link_to "Sign up to talk to #{@mentor.name}", new_user_registration_path, class: "btn btn-primary btn-lg" %>
@@ -40,17 +45,4 @@
       <p><%= @mentor.name %> is an AI mentor, not a doctor or a therapist.</p>
     </div>
   </div>
-
-  <%# Logged in: my past chats with this mentor %>
-  <% if @chats.any? %>
-    <h2 class="profile-section-title">Your chats with <%= @mentor.name %></h2>
-    <div class="profile-chats">
-      <% @chats.each do |chat| %>
-        <%= link_to chat_path(chat), class: "profile-chat" do %>
-          <span class="profile-chat-title"><%= chat.title %></span>
-          <small><%= chat.created_at.strftime("%d %b %Y") %></small>
-        <% end %>
-      <% end %>
-    </div>
-  <% end %>
 </div>

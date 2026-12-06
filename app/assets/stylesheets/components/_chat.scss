@@ -8,19 +8,37 @@
   flex-direction: column;
 }
 
-// Top: mentor avatar, name and tagline
+// Top: mentor avatar, name and tagline on the left, trash button on the right
 .chat-header {
   flex-shrink: 0;
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 14px;
   padding-bottom: 16px;
   margin-bottom: 24px;
   border-bottom: 1px solid rgba($ink, 0.08);
+}
+
+.chat-header-mentor {
+  display: flex;
+  align-items: center;
+  gap: 14px;
   color: $ink;
   text-decoration: none;
 
   &:hover { color: $plum; }
+}
+
+.chat-delete {
+  padding: 8px 12px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: $muted;
+  font-size: 1.1rem;
+
+  &:hover { color: $plum; background: rgba($plum, 0.08); }
 }
 
 .chat-mentor-name {
@@ -112,4 +130,35 @@
   // Phones: screen height minus the top bar (56px) and the page padding (32px)
   .chat-page { height: calc(100vh - 88px); height: calc(100dvh - 88px); }
   .chat-header { margin-bottom: 12px; padding-bottom: 12px; }
+}
+
+// The list of messages (filled in live while you chat)
+.chat-messages-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+// The mentor is typing: three dots that bounce one after the other
+.chat-typing {
+  display: flex;
+  gap: 5px;
+  padding: 16px 18px;
+
+  span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: $plum;
+    opacity: 0.5;
+    animation: typing-bounce 1.2s infinite;
+  }
+
+  span:nth-child(2) { animation-delay: 0.2s; }
+  span:nth-child(3) { animation-delay: 0.4s; }
+}
+
+@keyframes typing-bounce {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-5px); opacity: 1; }
 }

@@ -1,0 +1,13 @@
+<%# The message box. Enter sends the message (see app/javascript/controllers/chat_controller.js) %>
+<%# The id lets the controller swap in a fresh, empty box after sending (see MessagesController) %>
+<%= simple_form_for [chat, message], html: { id: "message_form", class: "chat-form", data: { chat_target: "form", action: "turbo:submit-start->chat#clearInput" } } do |f| %>
+  <%= f.input :content,
+              label: false,
+              placeholder: "Message #{chat.mentor.name}...",
+              wrapper_html: { class: "chat-input" },
+              input_html: { rows: 1, autofocus: true, data: { chat_target: "input", action: "keydown->chat#submitOnEnter" } } %>
+  <%# While the mentor is replying, the button text changes so the user knows something is happening %>
+  <button type="submit" class="btn btn-primary chat-send" data-turbo-submits-with="<%= chat.mentor.name %> is typing...">
+    Send <i class="fa-solid fa-paper-plane"></i>
+  </button>
+<% end %>

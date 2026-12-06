@@ -86,6 +86,31 @@
   overflow-y: auto;
 }
 
+// One chat in the list: the link, with the trash button on top of its right side
+.sidebar-chat-item {
+  position: relative;
+
+  // The trash button only shows when the mouse is over the chat
+  &:hover .sidebar-chat-delete { display: block; }
+  &:hover .sidebar-chat { padding-right: 40px; } // so the text doesn't go under the button
+}
+
+.sidebar-chat-delete {
+  display: none;
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  padding: 4px 8px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: white;
+  opacity: 0.7;
+
+  &:hover { opacity: 1; background: rgba(255, 255, 255, 0.15); }
+}
+
 .sidebar-chat {
   display: flex;
   align-items: center;
@@ -108,8 +133,8 @@
   font-weight: 800;
 }
 
-// Long chat titles end with "..." instead of going on two lines
-.sidebar-chat-title {
+// A long last message ends with "..." instead of going on two lines
+.sidebar-chat-preview {
   overflow: hidden;
   font-size: 0.85rem;
   opacity: 0.75;

@@ -15,7 +15,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: $pink;
+  background: rgba($plum, 0.12);
   color: $plum;
   font-weight: 900;
   line-height: 1;
@@ -25,4 +25,14 @@
   &.avatar-md { font-size: 1.4rem; }
   &.avatar-lg { font-size: 2.6rem; }
   &.avatar-xl { font-size: 4.4rem; }
+}
+
+// While Hearth draws the picture, the letter circle gently pulses
+.mentor-avatar-drawing {
+  animation: avatar-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes avatar-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(0.96); }
 }

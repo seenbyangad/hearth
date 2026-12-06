@@ -36,9 +36,22 @@ class MentorsController < ApplicationController
     @mentor.user = current_user
 
     if @mentor.save
+      @mentor.draw_picture # in the background: the picture appears on their page in about a minute
       redirect_to mentor_path(@mentor), notice: "Welcome to the village, #{@mentor.name}!"
     else
       render :new, status: :unprocessable_entity
+    end
+  end
+
+  # "Draw again": a new picture for one of my characters
+  def redraw
+    @mentor = current_user.characters.find(params[:id])
+
+    if @mentor.drawing?
+      redirect_to mentor_path(@mentor), notice: "Hearth is already drawing #{@mentor.name}.", status: :see_other
+    else
+      @mentor.draw_picture
+      redirect_to mentor_path(@mentor), status: :see_other
     end
   end
 

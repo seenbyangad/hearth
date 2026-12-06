@@ -5,7 +5,13 @@
 
   <%# The big pink card: who this mentor is and the main button %>
   <section class="profile-card">
-    <%= mentor_avatar(@mentor, "avatar-xl") %>
+    <% if @mentor.character? %>
+      <%# Listens for the picture, so it appears as soon as Hearth has drawn it %>
+      <%= turbo_stream_from @mentor %>
+      <%= render "mentors/photo", mentor: @mentor %>
+    <% else %>
+      <%= mentor_avatar(@mentor, "avatar-xl") %>
+    <% end %>
     <div>
       <%# Characters say who made them %>
       <p class="mentor-specialty"><%= "Your character · " if @mentor.character? %><%= @mentor.specialty %></p>
@@ -23,6 +29,16 @@
         <%# Visitors need an account first, so the mentor can remember them %>
         <%= link_to "Sign up to talk to #{@mentor.name}", new_user_registration_path, class: "btn btn-primary btn-lg" %>
         <p class="profile-login">Already have an account? <%= link_to "Log in", new_user_session_path %></p>
+      <% end %>
+
+      <%# My character: buttons only its creator sees (only its creator can open this page) %>
+      <% if @mentor.character? %>
+        <div class="character-actions">
+          <%= button_to redraw_mentor_path(@mentor), class: "btn btn-character-action",
+                        form: { data: { turbo_confirm: "Draw #{@mentor.name} again? The new picture replaces the old one." } } do %>
+            <i class="fa-solid fa-paintbrush"></i> Draw again
+          <% end %>
+        </div>
       <% end %>
     </div>
   </section>

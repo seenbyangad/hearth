@@ -4,6 +4,8 @@ class Mentor < ApplicationRecord
   belongs_to :user, optional: true
   has_many :chats, dependent: :destroy
   has_many :memories, dependent: :destroy
+  # A character's picture, drawn by Hearth (see app/jobs/draw_character_job.rb)
+  has_one_attached :photo
 
   MAX_CHARACTERS = 10
 
@@ -33,6 +35,23 @@ class Mentor < ApplicationRecord
   # true for a character made by a user, false for a village mentor like Bao
   def character?
     user.present?
+  end
+
+  # true while Hearth is drawing this character's picture
+  def drawing?
+    photo_status == "drawing"
+  end
+
+  # Asks Hearth to draw (or draw again) this character's picture, in the background
+  def draw_picture
+    update(photo_status: "drawing")
+    broadcast_photo
+    DrawCharacterJob.perform_later(self)
+  end
+
+  # Updates the picture on the character's page, live (through Action Cable)
+  def broadcast_photo
+    broadcast_replace_to self, target: "mentor_#{id}_photo", partial: "mentors/photo", locals: { mentor: self }
   end
 
   private

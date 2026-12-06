@@ -4,6 +4,10 @@ Rails.application.routes.draw do
 
   resources :mentors, only: [:index, :show, :new, :create] do
     resources :chats, only: [:create]
+    # "Draw again" on a character's page: POST /mentors/:id/redraw
+    member do
+      post :redraw
+    end
   end
 
   resources :chats, only: [:index, :show, :destroy] do

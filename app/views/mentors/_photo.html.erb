@@ -1,0 +1,9 @@
+<%# A character's big picture on their page. Redrawn live by Mentor#broadcast_photo when Hearth finishes drawing. %>
+<div id="mentor_<%= mentor.id %>_photo" class="profile-photo">
+  <%= mentor_avatar(mentor, "avatar-xl") %>
+  <% if mentor.drawing? %>
+    <p class="profile-photo-status">Drawing <%= mentor.name %>… (about a minute)</p>
+  <% elsif mentor.photo_status == "failed" %>
+    <p class="profile-photo-status">Hearth couldn't draw <%= mentor.name %>. Try "Draw again", maybe with a simpler description.</p>
+  <% end %>
+</div>

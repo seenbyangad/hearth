@@ -48,6 +48,7 @@ module ActiveSupport
 
     # Swaps a method for a fake one while the block runs, then puts the real one back.
     # Example: with_fake_method(RubyLLM, :chat, ->(**) { FakeLLMChat.new("Hi!") }) { ... }
+    # Careful: inside the fake, `self` is the object (RubyLLM), so prepare test data (like file_fixture) before.
     def with_fake_method(object, method_name, fake)
       original = object.method(method_name)
       object.define_singleton_method(method_name, fake)

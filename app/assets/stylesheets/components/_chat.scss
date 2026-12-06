@@ -1,31 +1,115 @@
-// Chat page: messages look like speech bubbles
+// Chat page, like our "Chat with Bao" design
 .chat-page {
-  max-width: 700px;
+  max-width: 760px;
   margin: 0 auto;
+  // Fill the whole screen (minus the page padding), like Character AI and Dippy
+  height: calc(100vh - 64px);
+  display: flex;
+  flex-direction: column;
+}
+
+// Top: mentor avatar, name and tagline
+.chat-header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 16px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid rgba($ink, 0.08);
+  color: $ink;
+  text-decoration: none;
+
+  &:hover { color: $plum; }
+}
+
+.chat-mentor-name {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 900;
+}
+
+.chat-mentor-tagline {
+  margin: 0;
+  color: $muted;
 }
 
 .chat-messages {
+  flex: 1; // takes all the space between the header and the message box
+  overflow-y: auto; // the messages scroll here, the message box stays at the bottom
   display: flex;
   flex-direction: column;
   gap: 12px;
+  padding: 4px 8px 16px 0;
+  margin-bottom: 12px;
 }
 
+// One message: the mentor's are on the left (with their avatar), mine on the right
+.chat-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.chat-row-user { justify-content: flex-end; }
+
 .chat-bubble {
-  max-width: 80%;
-  padding: 10px 14px;
-  border-radius: 16px;
+  max-width: 75%;
+  padding: 12px 18px;
+  border-radius: 24px;
+  line-height: 1.45;
   white-space: pre-wrap; // keep the line breaks the AI writes
 }
 
-// The mentor's messages are on the left
 .chat-bubble-mentor {
-  align-self: flex-start;
-  background-color: #f1f3f5;
+  background: $pink;
+  color: $ink;
+  border-bottom-left-radius: 6px;
 }
 
-// My messages are on the right
 .chat-bubble-user {
-  align-self: flex-end;
-  background-color: #0d6efd;
+  background: $plum;
   color: white;
+  border-bottom-right-radius: 6px;
+}
+
+// The rounded message box with the Send button inside it
+.chat-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 8px 8px 20px;
+  border-radius: 50px;
+  background: white;
+  box-shadow: 0 6px 24px rgba($plum-night, 0.08);
+}
+
+.chat-input {
+  flex: 1;
+  margin: 0 !important; // simple_form adds a margin below inputs
+
+  textarea {
+    border: none;
+    padding: 8px 0;
+    resize: none;
+    background: transparent;
+    box-shadow: none !important;
+
+    // Bootstrap gives a focused box a background colour: we keep it see-through
+    &:focus { background: transparent; }
+  }
+}
+
+.chat-send {
+  flex-shrink: 0;
+  padding: 10px 20px;
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  .chat-bubble { max-width: 85%; }
+
+  // Phones: screen height minus the top bar (56px) and the page padding (32px)
+  .chat-page { height: calc(100vh - 88px); height: calc(100dvh - 88px); }
+  .chat-header { margin-bottom: 12px; padding-bottom: 12px; }
 }

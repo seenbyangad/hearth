@@ -1,10 +1,17 @@
-// Define variables for your color scheme
+// Hearth colours (taken from our Claude Design screens)
+$plum: #7B2252;        // main colour: buttons, my chat bubbles
+$plum-night: #2B1630;  // dark "night village" colour: the sidebar
+$plum-soft: #4A2A4C;   // highlighted chat in the sidebar
+$cream: #FAF5F2;       // page background
+$pink: #FBE3EE;        // mentor chat bubbles, featured cards
+$ink: #24161F;         // main text colour
+$muted: #7A6B74;       // small grey text
 
-// For example:
-$red: #FD1015;
+// Colours from the Le Wagon template (Bootstrap still uses some of them)
+$red: #D64545;
 $blue: #0D6EFD;
 $yellow: #FFC65A;
 $orange: #E67E22;
-$green: #1EDD88;
-$gray: #0E0000;
-$light-gray: #F4F4F4;
+$green: #3BA776;
+$gray: $ink;
+$light-gray: $cream;

@@ -1,0 +1,55 @@
+<aside class="sidebar">
+  <%= link_to root_path, class: "sidebar-logo" do %>
+    <i class="fa-solid fa-house-chimney"></i> Hearth
+  <% end %>
+
+  <nav class="sidebar-nav">
+    <%= link_to root_path, class: "sidebar-link #{'active' if current_page?(root_path) || current_page?(mentors_path)}", title: "Village" do %>
+      <i class="fa-solid fa-tree-city"></i> <span class="sidebar-text">Village</span>
+    <% end %>
+    <% if user_signed_in? %>
+      <%= link_to chats_path, class: "sidebar-link #{'active' if current_page?(chats_path)}", title: "My chats" do %>
+        <i class="fa-regular fa-comments"></i> <span class="sidebar-text">My chats</span>
+      <% end %>
+    <% end %>
+  </nav>
+
+  <% if user_signed_in? %>
+    <%# My most recent chats, newest first. The chat that is open right now is highlighted. %>
+    <p class="sidebar-label">Recent chats</p>
+    <div class="sidebar-chats">
+      <% recent_chats = current_user.chats.includes(:mentor).order(created_at: :desc).limit(15) %>
+      <% if recent_chats.empty? %>
+        <p class="sidebar-empty">No chats yet. Pick a mentor in the village!</p>
+      <% end %>
+      <% recent_chats.each do |chat| %>
+        <%= link_to chat_path(chat), class: "sidebar-chat #{'active' if current_page?(chat_path(chat))}" do %>
+          <%= mentor_avatar(chat.mentor, "avatar-sm") %>
+          <div class="sidebar-chat-text">
+            <div class="sidebar-chat-name"><%= chat.mentor.name %></div>
+            <div class="sidebar-chat-title"><%= chat.title %></div>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+
+    <div class="sidebar-user">
+      <%= link_to edit_user_registration_path, class: "sidebar-link", title: "My account" do %>
+        <i class="fa-regular fa-circle-user"></i> <span class="sidebar-text"><%= current_user.first_name %></span>
+      <% end %>
+      <%= button_to destroy_user_session_path, method: :delete, class: "sidebar-link", title: "Log out" do %>
+        <i class="fa-solid fa-arrow-right-from-bracket"></i> <span class="sidebar-text">Log out</span>
+      <% end %>
+    </div>
+  <% else %>
+    <%# Logged out (like Dippy): you can look around, but you need an account to chat %>
+    <div class="sidebar-chats sidebar-guest">
+      <p class="sidebar-empty">Your chats will live here. Sign up so your mentors can remember you.</p>
+    </div>
+
+    <div class="sidebar-auth">
+      <%= link_to "Sign up", new_user_registration_path, class: "btn btn-light btn-sm" %>
+      <%= link_to "Log in", new_user_session_path, class: "btn btn-outline-light btn-sm" %>
+    </div>
+  <% end %>
+</aside>

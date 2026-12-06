@@ -1,0 +1,123 @@
+// Mentor page (e.g. Bao's page)
+.mentor-profile {
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+// "← Village" button at the top left
+.btn-back {
+  margin-bottom: 20px;
+  padding: 8px 18px;
+  background: white;
+  color: $ink;
+  box-shadow: 0 4px 16px rgba($plum-night, 0.06);
+
+  &:hover { background: $pink; color: $plum; }
+}
+
+// The big pink card, like Bao's card on the home page
+.profile-card {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  padding: 44px;
+  margin-bottom: 40px;
+  border-radius: 32px;
+  background: $pink;
+}
+
+.profile-name {
+  margin: 0 0 8px;
+  font-size: 3rem;
+  font-weight: 900;
+}
+
+.profile-tagline {
+  margin-bottom: 24px;
+  color: $muted;
+  font-size: 1.2rem;
+  font-style: italic;
+}
+
+.profile-login {
+  margin: 12px 0 0;
+  color: $muted;
+}
+
+.profile-section-title {
+  margin-bottom: 16px;
+  font-size: 1.3rem;
+  font-weight: 900;
+}
+
+// "What to expect": three small white cards side by side
+.expect-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 40px;
+}
+
+.expect-card {
+  padding: 22px;
+  border-radius: 24px;
+  background: white;
+  box-shadow: 0 6px 24px rgba($plum-night, 0.06);
+
+  i {
+    margin-bottom: 12px;
+    color: $plum;
+    font-size: 1.4rem;
+  }
+
+  h3 {
+    margin-bottom: 6px;
+    font-size: 1.05rem;
+    font-weight: 900;
+  }
+
+  p {
+    margin: 0;
+    color: $muted;
+  }
+}
+
+// Logged in: my past chats with this mentor
+.profile-chats {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.profile-chat {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 20px;
+  border-radius: 18px;
+  background: white;
+  color: $ink;
+  text-decoration: none;
+
+  small { color: $muted; white-space: nowrap; }
+  &:hover { color: $plum; }
+}
+
+.profile-chat-title {
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// Phones: the card stacks (avatar on top)
+@media (max-width: 767px) {
+  .profile-card {
+    flex-direction: column;
+    gap: 20px;
+    padding: 28px 24px;
+    text-align: center;
+  }
+
+  .profile-name { font-size: 2.3rem; }
+}

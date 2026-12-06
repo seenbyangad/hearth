@@ -1,24 +1,56 @@
-<div class="text-center">
-  <div class="mentor-avatar mentor-avatar-big"><%= @mentor.avatar %></div>
-  <h1><%= @mentor.name %></h1>
-  <p class="text-muted"><%= @mentor.specialty %></p>
-  <p class="lead"><%= @mentor.tagline %></p>
+<div class="mentor-profile">
+  <%= link_to root_path, class: "btn btn-back" do %>
+    <i class="fa-solid fa-arrow-left"></i> Village
+  <% end %>
 
-  <%= button_to "Talk to #{@mentor.name}", mentor_chats_path(@mentor), class: "btn btn-primary btn-lg mb-4" %>
-</div>
+  <%# The big pink card: who this mentor is and the main button %>
+  <section class="profile-card">
+    <%= mentor_avatar(@mentor, "avatar-xl") %>
+    <div>
+      <p class="mentor-specialty"><%= @mentor.specialty %></p>
+      <h1 class="profile-name"><%= @mentor.name %></h1>
+      <p class="profile-tagline">“<%= @mentor.tagline %>”</p>
 
-<% if @chats.any? %>
-  <h2 class="h5">Your past chats with <%= @mentor.name %></h2>
-  <div class="list-group mb-4">
-    <% @chats.each do |chat| %>
-      <%= link_to chat_path(chat), class: "list-group-item list-group-item-action" do %>
-        <div class="fw-bold"><%= chat.title %></div>
-        <small class="text-muted"><%= chat.created_at.strftime("%d %b %Y") %></small>
+      <% if user_signed_in? %>
+        <%= button_to "Talk to #{@mentor.name}", mentor_chats_path(@mentor), class: "btn btn-primary btn-lg" %>
+      <% else %>
+        <%# Visitors need an account first, so the mentor can remember them %>
+        <%= link_to "Sign up to talk to #{@mentor.name}", new_user_registration_path, class: "btn btn-primary btn-lg" %>
+        <p class="profile-login">Already have an account? <%= link_to "Log in", new_user_session_path %></p>
       <% end %>
-    <% end %>
-  </div>
-<% end %>
+    </div>
+  </section>
 
-<div class="text-center">
-  <%= link_to "← Back to all mentors", mentors_path %>
+  <%# Three small cards: what a chat with any mentor is like %>
+  <h2 class="profile-section-title">What to expect</h2>
+  <div class="expect-grid">
+    <div class="expect-card">
+      <i class="fa-solid fa-moon"></i>
+      <h3>Here any time</h3>
+      <p>Day or night, <%= @mentor.name %> is one message away.</p>
+    </div>
+    <div class="expect-card">
+      <i class="fa-solid fa-shoe-prints"></i>
+      <h3>Small next steps</h3>
+      <p>Short, kind replies with one practical thing to try.</p>
+    </div>
+    <div class="expect-card">
+      <i class="fa-solid fa-robot"></i>
+      <h3>A friendly AI</h3>
+      <p><%= @mentor.name %> is an AI mentor, not a doctor or a therapist.</p>
+    </div>
+  </div>
+
+  <%# Logged in: my past chats with this mentor %>
+  <% if @chats.any? %>
+    <h2 class="profile-section-title">Your chats with <%= @mentor.name %></h2>
+    <div class="profile-chats">
+      <% @chats.each do |chat| %>
+        <%= link_to chat_path(chat), class: "profile-chat" do %>
+          <span class="profile-chat-title"><%= chat.title %></span>
+          <small><%= chat.created_at.strftime("%d %b %Y") %></small>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
 </div>

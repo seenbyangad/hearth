@@ -14,6 +14,9 @@ class MessagesController < ApplicationController
 
       stream_mentor_reply
 
+      # In the background: 3 quick reply buttons for the user's next message (see app/jobs/quick_replies_job.rb)
+      QuickRepliesJob.perform_later(@reply) if @reply&.content.present? && @reply_worked
+
       # In the background: does the mentor need to remember something from this message? (see app/jobs/remember_job.rb)
       RememberJob.perform_later(@message)
 
@@ -60,6 +63,9 @@ class MessagesController < ApplicationController
       "#{memories_for_instructions}"
     )
 
+    # A character's first message starts the conversation (the AI also copies its voice from it)
+    llm_chat.add_message(role: :assistant, content: @chat.mentor.greeting) if @chat.mentor.greeting.present?
+
     # The whole conversation so far, so the mentor remembers what was said in this chat
     # (empty messages are skipped, like the typing dots we just made)
     @chat.messages.order(:created_at).each do |message|
@@ -78,6 +84,7 @@ class MessagesController < ApplicationController
     end
 
     @reply.save
+    @reply_worked = true
   rescue StandardError => e # any problem (no internet, wrong API key, AI down...)
     Rails.logger.error("AI error: #{e.class} - #{e.message}")
     # Something went wrong: replace the typing dots with a short apology

@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 
 // Connects to data-controller="chat" (the chat page)
 export default class extends Controller {
-  static targets = ["messages", "form", "input", "submit"]
+  static targets = ["messages", "form", "input", "submit", "quickReplies"]
 
   // When the chat page opens, jump to the newest message at the bottom.
   // Then keep watching the messages: whenever one is added or grows (the mentor typing), scroll down again,
@@ -47,11 +47,20 @@ export default class extends Controller {
     this.formTarget.requestSubmit(this.submitTarget) // same as clicking the Send button
   }
 
+  // A quick reply button was tapped: send its text, like typing it and pressing Enter
+  sendQuickReply(event) {
+    if (this.submitTarget.disabled) return // the last message is still sending
+
+    this.inputTarget.value = event.params.text
+    this.formTarget.requestSubmit(this.submitTarget)
+  }
+
   // Runs the moment the message is sent: empty the box straight away
   // (Turbo has already copied the text to send it, so this doesn't lose the message)
   // and follow the conversation again, so the user sees the mentor's reply.
   clearInput() {
     this.inputTarget.value = ""
+    if (this.hasQuickRepliesTarget) this.quickRepliesTarget.replaceChildren() // the old buttons go away
     this.followNewMessages = true
     this.scrollToBottom()
   }

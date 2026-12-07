@@ -115,4 +115,19 @@ class CharactersTest < ActionDispatch::IntegrationTest
     olive.reload
     assert_equal "Olive", olive.name
   end
+
+  test "a character's first message and starters are saved, and the chat starts with that message" do
+    sign_in users(:angad)
+
+    post mentors_path, params: character_form(greeting: "*stomps happily* Ready to move?",
+                                              starters: ["Let's train!", "", "I'm tired"])
+    rex = Mentor.find_by(name: "Rex")
+    assert_equal "*stomps happily* Ready to move?", rex.greeting
+    assert_equal ["Let's train!", "I'm tired"], rex.starters
+
+    post mentor_chats_path(rex)
+    follow_redirect!
+    assert_select ".chat-bubble-mentor em", text: "stomps happily"
+    assert_select ".chat-bubble-mentor", text: /Ready to move\?/
+  end
 end

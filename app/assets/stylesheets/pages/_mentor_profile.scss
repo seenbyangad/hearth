@@ -190,3 +190,38 @@
   .profile-photo { max-width: none; }
   .character-actions { justify-content: center; }
 }
+
+// "Describe your character in one line" + "✨ Write the rest", at the top of the Create form
+.character-idea {
+  margin-bottom: 28px;
+  padding: 20px;
+  border-radius: 20px;
+  background: $pink;
+}
+
+.character-idea-label { font-weight: 900; }
+
+.character-idea-row {
+  display: flex;
+  gap: 8px;
+
+  .form-control { border-radius: 50px; }
+}
+
+.character-form-card .character-idea-button {
+  flex-shrink: 0;
+  width: auto;
+  margin-top: 0;
+  border-radius: 50px;
+}
+
+.character-idea-error {
+  margin-top: 6px;
+  color: $plum;
+  font-weight: 700;
+}
+
+@media (max-width: 767px) {
+  .character-idea-row { flex-direction: column; }
+  .character-form-card .character-idea-button { width: 100%; }
+}

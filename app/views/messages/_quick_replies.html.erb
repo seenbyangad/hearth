@@ -1,0 +1,9 @@
+<%# The quick reply buttons above the message box: tap one to send it (see app/javascript/controllers/chat_controller.js). %>
+<%# Shown under the mentor's newest reply, or the mentor's conversation starters in a new chat. %>
+<div id="quick_replies" class="quick-replies" data-chat-target="quickReplies">
+  <% replies.each do |reply| %>
+    <button type="button" class="quick-reply" data-action="chat#sendQuickReply" data-chat-text-param="<%= reply %>">
+      <%= reply %>
+    </button>
+  <% end %>
+</div>

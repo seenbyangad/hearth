@@ -1,4 +1,17 @@
 module ApplicationHelper
+  # Shows a chat message with **bold** and *italics* (characters use italics for small actions, like *waves*).
+  # Everything else stays plain text: the HTML is escaped FIRST, so nothing anyone types can run as code.
+  # Example: format_message("*smiles* That's **great**!") gives "<em>smiles</em> That's <strong>great</strong>!"
+  def format_message(text)
+    safe_text = ERB::Util.html_escape(text.to_s).to_str
+
+    formatted = safe_text
+                .gsub(/\*\*(.+?)\*\*/, '<strong>\1</strong>')     # **bold**
+                .gsub(/\*(\S(?:[^*]*?\S)?)\*/, '<em>\1</em>')     # *italics* (but not "2 * 3" or "* a list")
+
+    formatted.html_safe # safe: everything the user or the AI wrote was escaped above
+  end
+
   # Shows a mentor's round avatar picture.
   # - Village mentors use the drawings in app/assets/images/avatars.
   # - Characters use the picture Hearth drew for them.

@@ -1,15 +1,36 @@
-<%# The character form, used by "Create a character" (new) and "Edit" (edit) %>
-<%= simple_form_for mentor do |f| %>
+<%# The character form, used by "Create a character" (new) and "Edit" (edit). %>
+<%# The id lets "✨ Write the rest" swap in the filled-in form (see MentorsController#write). %>
+<%= simple_form_for mentor, html: { id: "character_form" } do |f| %>
   <%# "You can have up to 10 characters" %>
   <% if mentor.errors[:base].any? %>
     <div class="alert alert-warning"><%= mentor.errors[:base].to_sentence %></div>
+  <% end %>
+
+  <% if mentor.new_record? %>
+    <%# One line about the character, and the AI writes the rest %>
+    <div class="character-idea">
+      <label for="idea" class="form-label character-idea-label">Describe your character in one line</label>
+      <div class="character-idea-row">
+        <%= text_field_tag :idea, local_assigns[:idea], class: "form-control", maxlength: 200, autofocus: true,
+                           placeholder: "e.g. A sleepy owl who helps me study" %>
+        <%# formaction: this button sends the same form to MentorsController#write instead of #create. %>
+        <%# formnovalidate: the empty required fields below don't stop it. %>
+        <button type="submit" class="btn btn-primary character-idea-button" formaction="<%= write_mentors_path %>"
+                formnovalidate data-turbo-submits-with="✨ Writing...">✨ Write the rest</button>
+      </div>
+      <% if local_assigns[:write_error] %>
+        <div class="character-idea-error"><%= write_error %></div>
+      <% else %>
+        <div class="form-text">Hearth fills in everything below. Change anything you like, then press Create.</div>
+      <% end %>
+    </div>
   <% end %>
 
   <%= f.input :name,
               required: true,
               label: "Name",
               placeholder: "e.g. Olive",
-              input_html: { maxlength: 30, autofocus: true } %>
+              input_html: { maxlength: 30, autofocus: mentor.persisted? } %>
   <%= f.input :specialty,
               required: true,
               label: "What do they help with?",
@@ -34,6 +55,25 @@
               placeholder: "e.g. A sleepy owl with round glasses and a green scarf",
               hint: "Hearth will draw them in the village style. Animals work best!",
               input_html: { rows: 2, maxlength: 300 } %>
+  <%= f.input :greeting,
+              label: "Their first message",
+              placeholder: "e.g. *blinks slowly* Oh, hello there... is it exam season again?",
+              hint: "How they say hi when you start a chat. Small actions can go in *asterisks*. Optional.",
+              input_html: { rows: 2, maxlength: 300 } %>
+
+  <%# Three small boxes. They are all sent as one list: mentor[starters][] %>
+  <div class="mb-3">
+    <label class="form-label">Conversation starters</label>
+    <% 3.times do |index| %>
+      <%= text_field_tag "mentor[starters][]", mentor.starters[index], class: "form-control mb-2", maxlength: 40,
+                         placeholder: ["e.g. Help me plan my revision", "e.g. I can't focus today", "e.g. Quiz me!"][index],
+                         aria: { label: "Conversation starter #{index + 1}" } %>
+    <% end %>
+    <% if mentor.errors[:starters].any? %>
+      <div class="invalid-feedback d-block"><%= mentor.errors.full_messages_for(:starters).to_sentence %></div>
+    <% end %>
+    <div class="form-text">Things you might say first. They show as buttons in a new chat. Optional.</div>
+  </div>
 
   <%= f.button :submit, mentor.new_record? ? "Create #{mentor.name.presence || 'my character'}" : "Save changes",
                class: "btn btn-primary btn-lg",

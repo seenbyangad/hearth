@@ -88,3 +88,5 @@ production:
   <<: *default
   # Heroku provides the database address in DATABASE_URL.
   url: <%= ENV["DATABASE_URL"] %>
+  # Web requests and the background jobs (memories, quick replies, drawing) share these connections
+  max_connections: 10

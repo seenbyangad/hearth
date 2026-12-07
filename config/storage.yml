@@ -25,3 +25,7 @@ local:
 #   service: Mirror
 #   primary: local
 #   mirrors: [ amazon, google, microsoft ]
+
+# Heroku: pictures are saved in a database table, so they survive restarts (gem "active_storage_db")
+db:
+  service: DB

@@ -1,4 +1,7 @@
 Rails.application.routes.draw do
+  # Serves character pictures saved in the database (on Heroku, see config/storage.yml)
+  mount ActiveStorageDB::Engine => "/active_storage_db"
+
   devise_for :users
   root to: "mentors#index" # the village is the home page (anyone can look around)
 

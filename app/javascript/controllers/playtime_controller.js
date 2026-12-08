@@ -2,6 +2,8 @@ import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
 
 // In kid mode, every minute the page is on screen, we tell Hearth "still playing" (see PlaytimesController).
+// Turbo makes a new page (and a new copy of this controller) every time the child taps a link, so we remember
+// when we last said "still playing" in sessionStorage: that way changing pages often still counts.
 // Hearth answers with:
 // - goodnight: the daily time is used up, or it's bedtime → go to the Goodnight page
 // - wiggle_break: 20 minutes in a row → show a wiggle break for 30 seconds
@@ -20,7 +22,17 @@ export default class extends Controller {
   ]
 
   connect() {
-    this.timer = setInterval(() => this.beat(), 60 * 1000)
+    // Check every 10 seconds if a minute has passed since the last "still playing"
+    this.timer = setInterval(() => this.beatIfAMinutePassed(), 10 * 1000)
+  }
+
+  beatIfAMinutePassed() {
+    const lastBeat = Number(sessionStorage.getItem("hearthLastBeat") || 0)
+    if (Date.now() - lastBeat < 60 * 1000) return
+
+    sessionStorage.setItem("hearthLastBeat", Date.now())
+    if (lastBeat === 0) return // the very first time: start counting from now
+    this.beat()
   }
 
   disconnect() {

@@ -13,6 +13,16 @@ export default class extends Controller {
     this.busy = false
   }
 
+  // Leaving the page while listening: turn the microphone off (and don't send anything)
+  disconnect() {
+    if (this.recorder && this.recorder.state !== "inactive") {
+      this.cancelled = true // send() sees this and sends nothing
+      this.recorder.stop()
+    }
+    if (this.stream) this.stream.getTracks().forEach((track) => track.stop())
+    this.recording = false
+  }
+
   // Finger or mouse down: start listening
   async start(event) {
     event.preventDefault()
@@ -50,6 +60,8 @@ export default class extends Controller {
   }
 
   async send() {
+    if (this.cancelled) return
+
     this.busy = true
     this.show("thinking", "Thinking...")
 

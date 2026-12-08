@@ -2,7 +2,7 @@ class MessagesController < ApplicationController
   before_action :require_kid
 
   def create
-    @chat = current_kid.chats.find(params[:chat_id])
+    @chat = current_kid.friend_chats.find(params[:chat_id])
 
     @message = Message.new(message_params)
     @message.chat = @chat

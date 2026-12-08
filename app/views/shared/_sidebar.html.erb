@@ -16,7 +16,7 @@
 
     <p class="sidebar-label">My friends</p>
     <div class="sidebar-chats">
-      <% recent_chats = current_kid.chats.includes(:mentor).order(updated_at: :desc) %>
+      <% recent_chats = current_kid.friend_chats.includes(:mentor).order(updated_at: :desc) %>
       <% if recent_chats.empty? %>
         <p class="sidebar-empty">No chats yet. Tap a friend in the village!</p>
       <% end %>

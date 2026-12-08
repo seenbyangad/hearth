@@ -88,10 +88,9 @@ class ApplicationController < ActionController::Base
     redirect_to new_pin_path, alert: "Grown-ups only! Type your PIN to come in."
   end
 
-  # After logging in or signing up: the person who knows the password is the parent
+  # Where to go after logging in or signing up. (Parent mode is started by the log in itself,
+  # see app/controllers/users: never here, because Devise also comes here for someone already logged in.)
   def after_sign_in_path_for(user)
-    start_parent_mode
-
     if user.pin_set? && user.kids.any?
       play_path
     else

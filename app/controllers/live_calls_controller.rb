@@ -55,7 +55,7 @@ class LiveCallsController < ApplicationController
   private
 
   def set_chat
-    @chat = current_kid.chats.find(params[:chat_id])
+    @chat = current_kid.friend_chats.find(params[:chat_id])
   end
 
   def session_settings

@@ -43,7 +43,7 @@ export default class extends Controller {
     if (this.audio) return this.stopReading()
 
     const src = this.pageTargets[this.current]?.dataset.audio
-    if (!src) return
+    if (!src) return this.stopReading() // this page has no voice (it couldn't be recorded)
 
     this.audio = new Audio(src)
     this.readButtonTarget.textContent = "⏸ Stop"
@@ -54,7 +54,7 @@ export default class extends Controller {
       if (this.current < this.pageTargets.length - 1) {
         this.current += 1
         this.show()
-        setTimeout(() => this.readAloud(), 700) // a little pause to look at the picture
+        this.pause = setTimeout(() => this.readAloud(), 700) // a little pause to look at the picture
       } else {
         this.stopReading()
       }
@@ -63,6 +63,7 @@ export default class extends Controller {
   }
 
   stopReading() {
+    clearTimeout(this.pause) // also cancel "read the next page" if we were between two pages
     if (this.audio) this.audio.pause()
     this.audio = null
     if (this.hasReadButtonTarget) this.readButtonTarget.textContent = "🔊 Read it to me"

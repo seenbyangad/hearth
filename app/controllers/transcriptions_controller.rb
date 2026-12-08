@@ -13,7 +13,7 @@ class TranscriptionsController < ApplicationController
                  "audio/mpeg" => ".mp3", "audio/wav" => ".wav", "audio/x-m4a" => ".m4a" }.freeze
 
   def create
-    current_kid.chats.find(params[:chat_id]) if params[:chat_id] # only in your own chats
+    current_kid.friend_chats.find(params[:chat_id]) if params[:chat_id] # only in your own chats
     audio = params[:audio]
 
     if audio.blank? || audio.size > MAX_SIZE

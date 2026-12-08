@@ -40,6 +40,12 @@ class Kid < ApplicationRecord
     minutes_left_on(day).zero?
   end
 
+  # The chats this child can use: only with friends they're still allowed to talk to
+  # (if the parent turns a friend off, their old chat closes too; the parent can still read it)
+  def friend_chats
+    chats.where(mentor: friends)
+  end
+
   # The parent's form has a tick box for each village friend the child CAN talk to.
   # We save the opposite: the ones without a tick (so new village friends are on by default).
   def allowed_friend_ids

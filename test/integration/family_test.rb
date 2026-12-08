@@ -155,4 +155,50 @@ class FamilyTest < ActionDispatch::IntegrationTest
     end
     assert_redirected_to parent_path
   end
+
+  test "a child can't get parent mode by opening the log in, sign up or password pages" do
+    sign_in_as_kid kids(:leo)
+
+    get new_user_session_path
+    get new_user_registration_path
+    get new_user_password_path
+
+    get parent_path
+    assert_redirected_to new_pin_path
+    get root_path
+    assert_response :success # still Leo's village
+  end
+
+  test "a real log in starts parent mode" do
+    post user_session_path, params: { user: { email: users(:angad).email, password: "password" } }
+
+    get parent_path
+    assert_response :success
+  end
+
+  test "a friend the parent turned off closes their old chat too (the parent can still read it)" do
+    kids(:leo).update!(allowed_friend_ids: [mentors(:pepper).id]) # Bao has no tick
+    sign_in_as_kid kids(:leo)
+
+    get chat_path(chats(:leo_bao))
+    assert_response :not_found
+    post chat_messages_path(chats(:leo_bao)), params: { message: { content: "hi" } }, as: :turbo_stream
+    assert_response :not_found
+    get mentor_path(mentors(:bao))
+    assert_response :not_found
+    get root_path
+    assert_select ".sidebar-chat-name", text: "Bao", count: 0
+
+    sign_in_as_parent users(:angad)
+    get parent_chat_path(chats(:leo_bao))
+    assert_response :success
+  end
+
+  test "changing an approved friend needs the grown-up's ✅ again" do
+    sign_in_as_kid kids(:leo)
+
+    patch mentor_path(mentors(:olive)), params: { mentor: { personality: "Something completely different." } }
+
+    assert_not mentors(:olive).reload.approved?
+  end
 end

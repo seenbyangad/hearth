@@ -2,7 +2,8 @@ Rails.application.routes.draw do
   # Serves character pictures saved in the database (on Heroku, see config/storage.yml)
   mount ActiveStorageDB::Engine => "/active_storage_db"
 
-  devise_for :users
+  # Our own small versions of Devise's log in and sign up pages: they start parent mode (see app/controllers/users)
+  devise_for :users, controllers: { sessions: "users/sessions", registrations: "users/registrations" }
 
   # Version 6, Hearth for Kids (see docs/specs/v6-hearth-for-kids.md)
   get "play", to: "kids#index", as: :play     # "Who's playing?"

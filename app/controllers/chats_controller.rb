@@ -5,18 +5,18 @@ class ChatsController < ApplicationController
 
   def index
     # The chat with the newest message comes first (a new message updates the chat's updated_at)
-    @chats = current_kid.chats.includes(:mentor).order(updated_at: :desc)
+    @chats = current_kid.friend_chats.includes(:mentor).order(updated_at: :desc)
   end
 
   def show
-    @chat = current_kid.chats.find(params[:id])
+    @chat = current_kid.friend_chats.find(params[:id])
 
     @message = Message.new
   end
 
   # The call screen: talk out loud with a big microphone (version 6)
   def call
-    @chat = current_kid.chats.find(params[:id])
+    @chat = current_kid.friend_chats.find(params[:id])
     @message = Message.new
 
     # The friend says hi out loud. Their hello is recorded the first time anyone calls them (about 1.5 seconds).

@@ -8,6 +8,7 @@ puts "Creating mentors..."
 mentors = [
   {
     name: "Bao",
+    appearance: "a small, round, calm green creature with closed happy eyes, rosy cheeks and green overalls",
     voice: "sage",
     voice_style: "Speak slowly, softly and warmly, like a calm, cosy friend comforting a small child. Gentle pauses.",
     specialty: "Big feelings",
@@ -24,6 +25,7 @@ mentors = [
   },
   {
     name: "Pepper",
+    appearance: "a cheerful little orange fox chef with a white tummy",
     voice: "coral",
     voice_style: "Speak with bubbly, bouncy, happy energy, like a cheerful chef on a children's TV show.",
     specialty: "Kitchen helper",
@@ -39,6 +41,7 @@ mentors = [
   },
   {
     name: "Auntie Marigold",
+    appearance: "a kind brown hedgehog auntie with round glasses",
     voice: "ballad",
     voice_style: "Speak warmly like a kind, wise auntie, with a gentle smile in your voice.",
     specialty: "Pocket money",
@@ -54,6 +57,7 @@ mentors = [
   },
   {
     name: "Juno",
+    appearance: "a soft white bunny with long pink-lined ears and an orange headband",
     voice: "shimmer",
     voice_style: "Speak very slowly, softly and dreamily, like reading a bedtime story to a sleepy child.",
     specialty: "Bedtime stories",
@@ -66,10 +70,12 @@ mentors = [
                    "children wind down. Your stories are gentle and a little magical, with kind characters, " \
                    "and the child gets to choose what happens next. You tell a story a little at a time " \
                    "(two or three sentences), then ask what should happen next. Nothing scary, ever: " \
-                   "even dragons in your stories are friendly and a bit shy."
+                   "even dragons in your stories are friendly and a bit shy. " \
+                   "When a story has a happy ending, you can say they can tap \"Make a book\" to turn it into a picture book."
   },
   {
     name: "Wren",
+    appearance: "a small round owl with big curious eyes and an orange beak",
     voice: "fable",
     voice_style: "Speak with bright, curious enthusiasm, like a friendly explorer who loves puzzles.",
     specialty: "Homework buddy",

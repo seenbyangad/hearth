@@ -1,0 +1,28 @@
+<%# The bookshelf: every picture book this child made %>
+<div class="bookshelf-page">
+  <h1 class="village-title">📚 My books</h1>
+  <p class="village-subtitle">Every story you made with your friends.</p>
+
+  <% if @books.empty? %>
+    <div class="bookshelf-empty">
+      <p>No books yet! Tell a story with a friend, then tap <strong>📖 Make a book</strong>.</p>
+      <%= link_to "Go to the village", root_path, class: "btn btn-primary" %>
+    </div>
+  <% else %>
+    <div class="bookshelf">
+      <% @books.each do |book| %>
+        <%= link_to book_path(book), class: "bookshelf-book" do %>
+          <div class="bookshelf-cover">
+            <% if book.cover&.attached? %>
+              <%= image_tag rails_blob_path(book.cover, only_path: true), alt: "" %>
+            <% else %>
+              <span>📖</span>
+            <% end %>
+          </div>
+          <p class="bookshelf-title"><%= book.title || "A new book..." %></p>
+          <p class="bookshelf-friend">with <%= book.mentor.name %></p>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</div>

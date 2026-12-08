@@ -6,12 +6,17 @@ class Kid < ApplicationRecord
   has_many :safety_alerts, dependent: :destroy
   has_many :chats, dependent: :destroy
   has_many :screen_times, dependent: :destroy
+  has_many :books, dependent: :destroy
   has_many :memories, dependent: :destroy
   # The friends this child made with ✨ (they wait for the parent's ✅ before the child can talk to them)
   has_many :characters, class_name: "Mentor", dependent: :destroy
 
-  # The animals a child can pick as their face on the "Who's playing?" screen
-  AVATARS = ["🦊", "🐼", "🐸", "🦁", "🐰", "🐢", "🦄", "🐙", "🐝", "🦉", "🐳", "🦖"].freeze
+  # The animals a child can pick as their face on the "Who's playing?" screen.
+  # In picture books, the child is drawn as their animal (never as a real child).
+  ANIMALS = { "🦊" => "fox", "🐼" => "panda", "🐸" => "frog", "🦁" => "lion", "🐰" => "bunny", "🐢" => "turtle",
+              "🦄" => "unicorn", "🐙" => "octopus", "🐝" => "bee", "🦉" => "owl", "🐳" => "whale",
+              "🦖" => "dinosaur" }.freeze
+  AVATARS = ANIMALS.keys.freeze
   AGES = (4..12)
 
   normalizes :name, with: ->(name) { name.strip }
@@ -43,6 +48,11 @@ class Kid < ApplicationRecord
   def allowed_friend_ids=(ids)
     allowed = Array(ids).reject(&:blank?).map(&:to_i)
     self.hidden_mentor_ids = Mentor.village.ids - allowed
+  end
+
+  # "fox" for 🦊 (how they're drawn in their picture books)
+  def animal
+    ANIMALS[avatar]
   end
 
   # Friends talk differently to a 5-year-old and an 11-year-old (see app/models/kid_rules.rb)

@@ -9,6 +9,9 @@
       <%= link_to root_path, class: "sidebar-link #{'active' if current_page?(root_path)}", title: "Village" do %>
         <i class="fa-solid fa-tree-city"></i> <span class="sidebar-text">Village</span>
       <% end %>
+      <%= link_to books_path, class: "sidebar-link #{'active' if current_page?(books_path)}", title: "My books" do %>
+        <i class="fa-solid fa-book-open"></i> <span class="sidebar-text">My books</span>
+      <% end %>
     </nav>
 
     <p class="sidebar-label">My friends</p>

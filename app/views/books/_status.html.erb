@@ -1,0 +1,5 @@
+<div id="book_status">
+  <% unless book.ready? %>
+    <p class="book-drawing-note">🎨 <%= book.mentor.name %> is drawing the pictures...</p>
+  <% end %>
+</div>

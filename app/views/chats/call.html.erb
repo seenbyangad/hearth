@@ -7,6 +7,7 @@
     <%= link_to chat_path(@chat), class: "btn btn-back" do %>
       <i class="fa-regular fa-comments"></i> Chat with words
     <% end %>
+    <%= button_to chat_books_path(@chat), class: "btn btn-book" do %>📖 Make a book<% end %>
   </div>
 
   <%# The friend's face. While they talk, rings ripple around it (see call_controller.js) %>

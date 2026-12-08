@@ -239,3 +239,29 @@
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.15); }
 }
+
+// Version 6: the buttons at the top of a chat (📖 Make a book and 📞 Call)
+.chat-header-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  form { margin: 0; }
+}
+
+.btn-book {
+  border-radius: 50px;
+  background: #FFF1C9;
+  color: $ink;
+  font-weight: 800;
+
+  &:hover { background: $yellow; }
+}
+
+.call-top {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+
+  form { margin: 0; }
+}

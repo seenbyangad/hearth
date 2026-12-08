@@ -6,6 +6,7 @@ class Mentor < ApplicationRecord
   belongs_to :kid, optional: true
   has_many :chats, dependent: :destroy
   has_many :memories, dependent: :destroy
+  has_many :books, dependent: :destroy
   # A character's picture, drawn by Hearth (see app/jobs/draw_character_job.rb)
   has_one_attached :photo
   # Their first message, read aloud, for the call screen (made the first time someone calls them)

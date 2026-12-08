@@ -8,7 +8,7 @@ class EditCharactersTest < ActionDispatch::IntegrationTest
   end
 
   test "I can open the edit form for my character" do
-    sign_in users(:angad)
+    sign_in_as_kid kids(:leo)
 
     get edit_mentor_path(@olive)
 
@@ -17,7 +17,7 @@ class EditCharactersTest < ActionDispatch::IntegrationTest
   end
 
   test "changing the motto saves it without drawing again" do
-    sign_in users(:angad)
+    sign_in_as_kid kids(:leo)
 
     assert_no_enqueued_jobs(only: DrawCharacterJob) do
       patch mentor_path(@olive), params: { mentor: { tagline: "Tiny steps, calm exams." } }
@@ -29,7 +29,7 @@ class EditCharactersTest < ActionDispatch::IntegrationTest
   end
 
   test "changing the look draws them again" do
-    sign_in users(:angad)
+    sign_in_as_kid kids(:leo)
 
     assert_enqueued_with(job: DrawCharacterJob) do
       patch mentor_path(@olive), params: { mentor: { appearance: "A tiny owl in a raincoat" } }
@@ -39,7 +39,7 @@ class EditCharactersTest < ActionDispatch::IntegrationTest
   end
 
   test "an empty field shows an error and saves nothing" do
-    sign_in users(:angad)
+    sign_in_as_kid kids(:leo)
 
     patch mentor_path(@olive), params: { mentor: { name: "" } }
 
@@ -48,10 +48,10 @@ class EditCharactersTest < ActionDispatch::IntegrationTest
   end
 
   test "deleting my character deletes our chat and what they remember, and goes back to the village" do
-    sign_in users(:angad)
-    chat = Chat.create!(title: "Chat with Olive", user: users(:angad), mentor: @olive)
+    sign_in_as_kid kids(:leo)
+    chat = Chat.create!(title: "Chat with Olive", kid: kids(:leo), mentor: @olive)
     Message.create!(role: "user", content: "Help me study", chat: chat)
-    Memory.create!(content: "Has a maths exam on Friday.", user: users(:angad), mentor: @olive)
+    Memory.create!(content: "Has a maths exam on Friday.", kid: kids(:leo), mentor: @olive)
 
     delete mentor_path(@olive)
 
@@ -63,15 +63,15 @@ class EditCharactersTest < ActionDispatch::IntegrationTest
 
   # (sign_in before each request: after a "not found" page the test login isn't kept)
   test "someone else can't edit, change or delete my character" do
-    sign_in users(:sam)
+    sign_in_as_kid kids(:zoe)
     get edit_mentor_path(@olive)
     assert_response :not_found
 
-    sign_in users(:sam)
+    sign_in_as_kid kids(:zoe)
     patch mentor_path(@olive), params: { mentor: { name: "Hacked" } }
     assert_response :not_found
 
-    sign_in users(:sam)
+    sign_in_as_kid kids(:zoe)
     delete mentor_path(@olive)
     assert_response :not_found
 
@@ -79,7 +79,7 @@ class EditCharactersTest < ActionDispatch::IntegrationTest
   end
 
   test "village mentors can't be edited or deleted" do
-    sign_in users(:angad)
+    sign_in_as_kid kids(:leo)
 
     delete mentor_path(mentors(:bao))
 

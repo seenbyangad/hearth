@@ -1,15 +1,15 @@
 <div class="village">
-  <% if user_signed_in? %>
-    <h1 class="village-title">Hi <%= current_user.first_name %> 👋</h1>
-    <p class="village-subtitle">Who do you need today?</p>
+  <% if kid_mode? %>
+    <h1 class="village-title">Hi <%= current_kid.name %> <%= current_kid.avatar %></h1>
+    <p class="village-subtitle">Who do you want to play with today?</p>
   <% else %>
     <%# Visitors: a colourful "night village" banner that explains Hearth %>
     <section class="village-hero">
       <div class="village-hero-text">
-        <p class="village-hero-kicker">A village of AI mentors</p>
-        <h1 class="village-hero-title">Mentors who remember you.</h1>
-        <p class="village-hero-lead">For life on your own, one small step at a time.</p>
-        <%= link_to "Join the village", new_user_registration_path, class: "btn btn-light btn-lg" %>
+        <p class="village-hero-kicker">Hearth for Kids · ages 4 to 12</p>
+        <h1 class="village-hero-title">A safe village of AI friends.</h1>
+        <p class="village-hero-lead">Children talk to them out loud and make stories together. Grown-ups stay in the loop.</p>
+        <%= link_to "Make a family account", new_user_registration_path, class: "btn btn-light btn-lg" %>
       </div>
       <%= render "mentors/village_skyline" %>
     </section>
@@ -23,11 +23,11 @@
         <%= mentor_avatar(@featured_mentor, "avatar-xl") %>
       <% end %>
       <div>
-        <p class="featured-question">Feeling stressed?</p>
+        <p class="featured-question">Big feelings?</p>
         <h2 class="featured-name"><%= link_to @featured_mentor.name, mentor_path(@featured_mentor) %></h2>
         <p class="mentor-specialty"><%= @featured_mentor.specialty %></p>
         <p class="mentor-tagline">“<%= @featured_mentor.tagline %>”</p>
-        <% if user_signed_in? %>
+        <% if kid_mode? %>
           <%# Logged in: start a new chat right away %>
           <%= button_to "Talk to #{@featured_mentor.name}", mentor_chats_path(@featured_mentor), class: "btn btn-primary" %>
         <% else %>
@@ -53,14 +53,17 @@
   </div>
 
   <%# Logged in: the characters I made, and a card to make a new one %>
-  <% if user_signed_in? %>
-    <h2 class="village-section-title">Your characters</h2>
+  <% if kid_mode? %>
+    <h2 class="village-section-title">Friends you made</h2>
     <div class="mentor-grid">
       <% @characters.each do |character| %>
         <%= link_to mentor_path(character), class: "mentor-card" do %>
           <%= mentor_avatar(character, "avatar-lg") %>
           <div>
             <h3 class="mentor-card-name"><%= character.name %></h3>
+            <% if character.waiting_for_approval? %>
+              <p class="mentor-waiting">⏳ Waiting for your grown-up</p>
+            <% end %>
             <p class="mentor-specialty"><%= character.specialty %></p>
             <p class="mentor-tagline">“<%= character.tagline %>”</p>
           </div>
@@ -71,8 +74,8 @@
         <%= link_to new_mentor_path, class: "mentor-card create-character-card" do %>
           <div class="create-character-plus"><i class="fa-solid fa-plus"></i></div>
           <div>
-            <h3 class="mentor-card-name">Create a character</h3>
-            <p class="mentor-tagline">Make your own mentor, drawn by Hearth.</p>
+            <h3 class="mentor-card-name">Make a new friend</h3>
+            <p class="mentor-tagline">Say one idea, and Hearth draws them!</p>
           </div>
         <% end %>
       <% end %>

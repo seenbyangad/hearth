@@ -13,7 +13,7 @@ class QuickRepliesJobTest < ActiveJob::TestCase
     answer = { replies: [" Give me a tiny step ", "", "I feel better", "Why breathing?", "A fourth one"] }.to_json
     fake_ai = FakeLLMChat.new(answer)
 
-    assert_turbo_stream_broadcasts chats(:angad_bao), count: 1 do
+    assert_turbo_stream_broadcasts chats(:leo_bao), count: 1 do
       with_fake_method(RubyLLM, :chat, ->(**) { fake_ai }) do
         QuickRepliesJob.perform_now(@reply)
       end
@@ -26,10 +26,10 @@ class QuickRepliesJobTest < ActiveJob::TestCase
   end
 
   test "doesn't show them if I already sent another message" do
-    Message.create!(role: "user", content: "Actually, never mind", chat: chats(:angad_bao))
+    Message.create!(role: "user", content: "Actually, never mind", chat: chats(:leo_bao))
     fake_ai = FakeLLMChat.new({ replies: ["Give me a tiny step"] }.to_json)
 
-    assert_turbo_stream_broadcasts chats(:angad_bao), count: 0 do
+    assert_turbo_stream_broadcasts chats(:leo_bao), count: 0 do
       with_fake_method(RubyLLM, :chat, ->(**) { fake_ai }) do
         QuickRepliesJob.perform_now(@reply)
       end

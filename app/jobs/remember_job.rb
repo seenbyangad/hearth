@@ -42,7 +42,7 @@ class RememberJob < ApplicationJob
 
   def perform(message)
     chat = message.chat
-    known_memories = chat.user.memories.where(mentor: chat.mentor).pluck(:content)
+    known_memories = chat.kid.memories.where(mentor: chat.mentor).pluck(:content)
 
     llm_chat = RubyLLM.chat(model: "gpt-4.1-mini")
     llm_chat.with_instructions(INSTRUCTIONS)
@@ -63,7 +63,7 @@ class RememberJob < ApplicationJob
       # A real fact has at least two words ("Lives alone."). One word, like "OK", is never a memory.
       next if fact.split.size < 2
 
-      memory = Memory.create(content: fact, user: chat.user, mentor: chat.mentor)
+      memory = Memory.create(content: fact, kid: chat.kid, mentor: chat.mentor)
       memory.broadcast_note(chat)
     end
   rescue StandardError => e

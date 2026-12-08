@@ -3,6 +3,17 @@ Rails.application.routes.draw do
   mount ActiveStorageDB::Engine => "/active_storage_db"
 
   devise_for :users
+
+  # Version 6, Hearth for Kids (see docs/specs/v6-hearth-for-kids.md)
+  get "play", to: "kids#index", as: :play     # "Who's playing?"
+  get "parent", to: "parent#show", as: :parent # the Parent corner
+  resources :kids, only: [:new, :create, :edit, :update, :destroy] do
+    member do
+      post :play # a child taps their face: kid mode starts
+    end
+  end
+  # The parent's PIN: new/create = type it to leave kid mode, edit/update = choose it
+  resource :pin, only: [:new, :create, :edit, :update]
   root to: "mentors#index" # the village is the home page (anyone can look around)
 
   resources :mentors, only: [:index, :show, :new, :create, :edit, :update, :destroy] do
@@ -14,6 +25,7 @@ Rails.application.routes.draw do
     # "Draw again" on a character's page: POST /mentors/:id/redraw
     member do
       post :redraw
+      post :approve # a grown-up says ✅ to a character their child made
     end
   end
 

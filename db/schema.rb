@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_182745) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_120100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -51,23 +51,36 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_182745) do
 
   create_table "chats", force: :cascade do |t|
     t.string "title"
-    t.bigint "user_id", null: false
     t.bigint "mentor_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "kid_id", null: false
+    t.index ["kid_id", "mentor_id"], name: "index_chats_on_kid_id_and_mentor_id", unique: true
+    t.index ["kid_id"], name: "index_chats_on_kid_id"
     t.index ["mentor_id"], name: "index_chats_on_mentor_id"
-    t.index ["user_id", "mentor_id"], name: "index_chats_on_user_id_and_mentor_id", unique: true
-    t.index ["user_id"], name: "index_chats_on_user_id"
+  end
+
+  create_table "kids", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "name", null: false
+    t.integer "age", null: false
+    t.string "avatar", null: false
+    t.integer "daily_minutes", default: 30, null: false
+    t.boolean "voice_on", default: true, null: false
+    t.jsonb "hidden_mentor_ids", default: [], null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_kids_on_user_id"
   end
 
   create_table "memories", force: :cascade do |t|
     t.string "content"
-    t.bigint "user_id", null: false
     t.bigint "mentor_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "kid_id", null: false
+    t.index ["kid_id"], name: "index_memories_on_kid_id"
     t.index ["mentor_id"], name: "index_memories_on_mentor_id"
-    t.index ["user_id"], name: "index_memories_on_user_id"
   end
 
   create_table "mentors", force: :cascade do |t|
@@ -84,6 +97,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_182745) do
     t.string "photo_status"
     t.text "greeting"
     t.jsonb "starters", default: [], null: false
+    t.bigint "kid_id"
+    t.datetime "approved_at"
+    t.index ["kid_id"], name: "index_mentors_on_kid_id"
     t.index ["user_id"], name: "index_mentors_on_user_id"
   end
 
@@ -106,16 +122,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_182745) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "first_name"
+    t.string "pin_digest"
+    t.string "bedtime_from"
+    t.string "bedtime_to"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "chats", "kids"
   add_foreign_key "chats", "mentors"
-  add_foreign_key "chats", "users"
+  add_foreign_key "kids", "users"
+  add_foreign_key "memories", "kids"
   add_foreign_key "memories", "mentors"
-  add_foreign_key "memories", "users"
+  add_foreign_key "mentors", "kids"
   add_foreign_key "mentors", "users"
   add_foreign_key "messages", "chats"
 end

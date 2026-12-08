@@ -1,0 +1,18 @@
+# Angad's family has two children. Sam's family has one.
+mia:
+  user: angad
+  name: Mia
+  age: 6
+  avatar: 🦊
+
+leo:
+  user: angad
+  name: Leo
+  age: 10
+  avatar: 🦖
+
+zoe:
+  user: sam
+  name: Zoe
+  age: 8
+  avatar: 🐼

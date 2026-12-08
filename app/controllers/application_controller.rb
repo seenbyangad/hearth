@@ -11,7 +11,78 @@ class ApplicationController < ActionController::Base
   # Let Devise save first_name when signing up or editing the account
   before_action :configure_permitted_parameters, if: :devise_controller?
 
+  # Children can't open "My account" (the parent's email and password)
+  before_action :keep_kids_out_of_account_settings, if: :devise_controller?
+
+  # Lets the views use current_kid, kid_mode? and parent_mode? too
+  helper_method :current_kid, :kid_mode?, :parent_mode?
+
+  # Version 6, Hearth for Kids. A family shares one account, and the app is always in one of two modes:
+  # - kid mode: a child tapped their face on "Who's playing?". They see the village and their own chats.
+  # - parent mode: the parent logged in or typed their PIN. They see "Who's playing?" and the Parent corner.
+  # The mode is saved in the session (a cookie that only our server can read).
+
+  # The child who is playing right now (nil in parent mode)
+  def current_kid
+    return nil unless user_signed_in? && session[:kid_id]
+
+    @current_kid ||= current_user.kids.find_by(id: session[:kid_id])
+  end
+
+  def kid_mode?
+    current_kid.present?
+  end
+
+  def parent_mode?
+    user_signed_in? && !kid_mode? && session[:parent_mode] == true
+  end
+
   private
+
+  # Kid mode starts when a child taps their face (see KidsController#play)
+  def start_kid_mode(kid)
+    session[:parent_mode] = nil
+    session[:kid_id] = kid.id
+  end
+
+  # Parent mode starts after logging in or typing the PIN
+  def start_parent_mode
+    session[:kid_id] = nil
+    session[:parent_mode] = true
+  end
+
+  # For the pages children use (the village, chats...): a child must be playing
+  def require_kid
+    return if kid_mode?
+
+    if parent_mode?
+      redirect_to play_path # the grown-up hands the tablet over on "Who's playing?"
+    else
+      redirect_to new_pin_path
+    end
+  end
+
+  # For the Parent corner: you need to be in parent mode (log in, or type the PIN)
+  def require_parent_mode
+    return if parent_mode?
+
+    redirect_to new_pin_path, alert: "Grown-ups only! Type your PIN to come in."
+  end
+
+  # After logging in or signing up: the person who knows the password is the parent
+  def after_sign_in_path_for(user)
+    start_parent_mode
+
+    if user.pin_set? && user.kids.any?
+      play_path
+    else
+      parent_path # first time: choose a PIN and add the children
+    end
+  end
+
+  def keep_kids_out_of_account_settings
+    redirect_to root_path if kid_mode? && controller_name == "registrations"
+  end
 
   def configure_permitted_parameters
     devise_parameter_sanitizer.permit(:sign_up, keys: [:first_name])

@@ -1,0 +1,16 @@
+<div class="parent-page">
+  <%= link_to parent_path, class: "btn btn-back" do %>
+    <i class="fa-solid fa-arrow-left"></i> Parent corner
+  <% end %>
+
+  <div class="parent-card">
+    <h1><%= @kid.avatar %> <%= @kid.name %>'s settings</h1>
+    <%= render "form", kid: @kid %>
+
+    <hr class="my-4">
+    <%= button_to kid_path(@kid), method: :delete, class: "btn btn-outline-danger",
+                  form: { data: { turbo_confirm: "Remove #{@kid.name}? Their chats, memories and friends will be deleted too. This can't be undone." } } do %>
+      <i class="fa-regular fa-trash-can"></i> Remove <%= @kid.name %>
+    <% end %>
+  </div>
+</div>

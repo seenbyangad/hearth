@@ -1,0 +1,263 @@
+// Version 6, Hearth for Kids: "Who's playing?", the PIN and the Parent corner
+
+// "Who's playing?": big round faces, like choosing a profile on a TV app
+.whos-playing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 80vh;
+  text-align: center;
+}
+
+.whos-playing-title {
+  margin-bottom: 40px;
+  font-size: 3rem;
+  font-weight: 900;
+}
+
+.whos-playing-kids {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 32px;
+
+  form { margin: 0; }
+}
+
+.kid-face-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  border: none;
+  background: none;
+  color: $ink;
+  font-weight: 900;
+  font-size: 1.4rem;
+
+  .kid-face {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    font-size: 5rem;
+    box-shadow: 0 8px 0 rgba(0, 0, 0, 0.08);
+    transition: transform 0.15s;
+  }
+
+  &:hover .kid-face { transform: scale(1.08) rotate(-4deg); }
+}
+
+// One happy colour per child
+$kid-colors: (#FFD9E8, #D8F0FF, #DFF7D8, #FFF1C9, #EADCFF, #FFE0CC);
+@each $color in $kid-colors {
+  $i: index($kid-colors, $color) - 1;
+  .kid-color-#{$i} .kid-face { background: $color; }
+}
+
+.whos-playing-grownups {
+  margin-top: 56px;
+  color: $muted;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+// The PIN
+.pin-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 80vh;
+}
+
+.pin-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 40px;
+  border-radius: 32px;
+  background: white;
+  text-align: center;
+
+  h1 { font-weight: 900; }
+}
+
+.pin-lock { font-size: 3.5rem; }
+
+.pin-form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.pin-input {
+  width: 200px;
+  padding: 10px;
+  border: 3px solid $pink;
+  border-radius: 20px;
+  font-size: 2.4rem;
+  font-weight: 900;
+  letter-spacing: 0.5em;
+  text-align: center;
+
+  &:focus { outline: none; border-color: $plum; }
+}
+
+.pin-back {
+  display: inline-block;
+  margin-top: 20px;
+  color: $muted;
+  font-weight: 700;
+}
+
+// The Parent corner
+.parent-page {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.parent-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+
+  h1 { margin: 0; font-weight: 900; }
+}
+
+.parent-kicker {
+  margin: 0;
+  color: $muted;
+  font-weight: 800;
+}
+
+.parent-card {
+  padding: 28px;
+  margin-bottom: 24px;
+  border-radius: 28px;
+  background: white;
+
+  h1 { font-weight: 900; }
+}
+
+.parent-setup {
+  background: $pink;
+
+  li { margin: 8px 0; font-weight: 700; }
+  li.done { text-decoration: line-through; opacity: 0.6; }
+  li.done::after { content: " ✅"; }
+}
+
+.parent-section-title {
+  margin: 32px 0 16px;
+  font-size: 1.3rem;
+  font-weight: 900;
+}
+
+.parent-kids {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+.parent-kid-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px;
+  border-radius: 24px;
+  background: white;
+  color: $ink;
+  text-decoration: none;
+
+  h3 { margin: 0; font-size: 1.2rem; font-weight: 900; }
+}
+
+.parent-kid-face {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: $cream;
+  font-size: 2.2rem;
+}
+
+.parent-kid-add {
+  border: 3px dashed $pink;
+  background: transparent;
+
+  &:hover { color: $plum; background: white; }
+}
+
+.parent-footer {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-top: 48px;
+  color: $muted;
+
+  a, .btn-link { color: $muted; font-weight: 700; }
+  form { margin: 0; }
+}
+
+// The animal picker in the child's form
+.avatar-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.avatar-choice {
+  cursor: pointer;
+
+  input { position: absolute; opacity: 0; }
+
+  span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border: 3px solid transparent;
+    border-radius: 18px;
+    background: $cream;
+    font-size: 2rem;
+  }
+
+  input:checked + span { border-color: $plum; background: $pink; }
+  input:focus-visible + span { outline: 2px solid $plum; }
+}
+
+// The child at the bottom of the sidebar
+.sidebar-kid {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  color: white;
+  font-weight: 900;
+}
+
+.sidebar-kid-face { font-size: 1.6rem; }
+
+// A friend a child made, waiting for the grown-up's ✅
+.mentor-waiting {
+  margin: 2px 0;
+  color: $orange;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.mentor-waiting-big {
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: #FFF1C9;
+  font-weight: 800;
+}

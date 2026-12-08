@@ -1,11 +1,11 @@
 class Chat < ApplicationRecord
-  belongs_to :user
+  belongs_to :kid # the child having this chat (version 6)
   belongs_to :mentor
   has_many :messages, dependent: :destroy
 
   validates :title, presence: true
-  # One chat per mentor (the database has the same rule, see db/schema.rb)
-  validates :mentor, uniqueness: { scope: :user }
+  # One chat per child and mentor (the database has the same rule, see db/schema.rb)
+  validates :mentor, uniqueness: { scope: :kid }
 
   # The buttons to show above the message box:
   # in a new chat, the mentor's conversation starters; then the quick replies of the mentor's newest reply

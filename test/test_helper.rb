@@ -73,5 +73,19 @@ module ActionDispatch
   class IntegrationTest
     # Lets tests log in with sign_in(users(:angad))
     include Devise::Test::IntegrationHelpers
+
+    # Logs in as the child's parent and taps the child's face on "Who's playing?" (kid mode).
+    # Logging in with Devise's sign_in skips our "after login" step, so we open parent mode with the PIN first.
+    def sign_in_as_kid(kid)
+      sign_in kid.user
+      post pin_path, params: { pin: "1234" }
+      post play_kid_path(kid)
+    end
+
+    # Logs in as a parent, in parent mode (the Parent corner)
+    def sign_in_as_parent(user)
+      sign_in user
+      post pin_path, params: { pin: "1234" }
+    end
   end
 end

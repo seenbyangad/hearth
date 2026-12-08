@@ -1,0 +1,13 @@
+<div class="pin-page">
+  <div class="pin-card">
+    <div class="pin-lock">🔑</div>
+    <h1><%= current_user.pin_set? ? "Change your PIN" : "Choose a PIN" %></h1>
+    <p>4 numbers that only grown-ups know. You'll need them to leave kid mode.</p>
+    <%= form_with url: pin_path, method: :patch, class: "pin-form" do %>
+      <%= password_field_tag :pin, nil, inputmode: "numeric", pattern: "[0-9]*", maxlength: 4,
+                             autocomplete: "off", autofocus: true, class: "pin-input", "aria-label": "New PIN" %>
+      <%= submit_tag "Save my PIN", class: "btn btn-primary btn-lg" %>
+    <% end %>
+    <%= link_to "Cancel", parent_path, class: "pin-back" if current_user.pin_set? %>
+  </div>
+</div>

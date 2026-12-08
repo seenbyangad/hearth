@@ -2,16 +2,16 @@ require "test_helper"
 
 class MemoriesTest < ActionDispatch::IntegrationTest
   test "Bao's page lists what Bao remembers about me" do
-    sign_in users(:angad)
+    sign_in_as_kid kids(:leo)
 
     get mentor_path(mentors(:bao))
 
     assert_select "h2", text: "What Bao remembers about you"
-    assert_select ".profile-memory", text: /Has three deadlines this week/
+    assert_select ".profile-memory", text: /Has a spelling test on Friday/
   end
 
   test "with no memories yet, the page explains what will happen" do
-    sign_in users(:angad)
+    sign_in_as_kid kids(:leo)
 
     get mentor_path(mentors(:pepper))
 
@@ -25,7 +25,7 @@ class MemoriesTest < ActionDispatch::IntegrationTest
   end
 
   test "Forget deletes the memory and goes back to the mentor's page" do
-    sign_in users(:angad)
+    sign_in_as_kid kids(:leo)
 
     assert_difference("Memory.count", -1) do
       delete memory_path(memories(:deadlines))
@@ -35,7 +35,7 @@ class MemoriesTest < ActionDispatch::IntegrationTest
   end
 
   test "I can't make someone else's mentor forget them" do
-    sign_in users(:sam)
+    sign_in_as_kid kids(:zoe)
 
     assert_no_difference("Memory.count") do
       delete memory_path(memories(:deadlines))
@@ -45,10 +45,10 @@ class MemoriesTest < ActionDispatch::IntegrationTest
   end
 
   test "memories stay when I delete my chat (Bao still remembers me)" do
-    sign_in users(:angad)
+    sign_in_as_kid kids(:leo)
 
     assert_no_difference("Memory.count") do
-      delete chat_path(chats(:angad_bao))
+      delete chat_path(chats(:leo_bao))
     end
   end
 end

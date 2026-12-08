@@ -2,7 +2,7 @@ require "test_helper"
 
 class MemoryTest < ActiveSupport::TestCase
   test "a memory needs some content" do
-    memory = Memory.new(content: "", user: users(:angad), mentor: mentors(:bao))
+    memory = Memory.new(content: "", kid: kids(:leo), mentor: mentors(:bao))
     assert_not memory.valid?
   end
 

@@ -7,17 +7,17 @@ class ChatsTest < ActionDispatch::IntegrationTest
   end
 
   test "Talk to Bao opens the chat I already have" do
-    sign_in users(:angad)
+    sign_in_as_kid kids(:leo)
 
     assert_no_difference("Chat.count") do
       post mentor_chats_path(mentors(:bao))
     end
 
-    assert_redirected_to chat_path(chats(:angad_bao))
+    assert_redirected_to chat_path(chats(:leo_bao))
   end
 
   test "Talk to Pepper starts a chat the first time" do
-    sign_in users(:angad)
+    sign_in_as_kid kids(:leo)
 
     assert_difference("Chat.count", 1) do
       post mentor_chats_path(mentors(:pepper))
@@ -27,15 +27,15 @@ class ChatsTest < ActionDispatch::IntegrationTest
   end
 
   test "I can't open someone else's chat" do
-    sign_in users(:angad)
+    sign_in_as_kid kids(:leo)
 
-    get chat_path(chats(:sam_bao))
+    get chat_path(chats(:zoe_bao))
 
     assert_response :not_found
   end
 
   test "the sidebar lists each mentor once, with a preview" do
-    sign_in users(:angad)
+    sign_in_as_kid kids(:leo)
 
     get chats_path
 
@@ -44,31 +44,40 @@ class ChatsTest < ActionDispatch::IntegrationTest
     assert_select ".sidebar-chat-preview", text: /Let's take one small step/
   end
 
-  test "deleting a chat deletes its messages and goes back to the village" do
-    sign_in users(:angad)
+  test "a parent can delete their child's chat, with its messages, in the Parent corner" do
+    sign_in_as_parent users(:angad)
 
     assert_difference("Message.count", -2) do
-      delete chat_path(chats(:angad_bao))
+      delete chat_path(chats(:leo_bao))
     end
 
-    assert_redirected_to root_path
-    assert_not Chat.exists?(chats(:angad_bao).id)
+    assert_redirected_to parent_path
+    assert_not Chat.exists?(chats(:leo_bao).id)
   end
 
-  test "I can't delete someone else's chat" do
-    sign_in users(:angad)
+  test "children can't delete chats (so their grown-up can always see them)" do
+    sign_in_as_kid kids(:leo)
 
-    delete chat_path(chats(:sam_bao))
+    delete chat_path(chats(:leo_bao))
+
+    assert_redirected_to new_pin_path
+    assert Chat.exists?(chats(:leo_bao).id)
+  end
+
+  test "a parent can't delete another family's chat" do
+    sign_in_as_parent users(:angad)
+
+    delete chat_path(chats(:zoe_bao))
 
     assert_response :not_found
-    assert Chat.exists?(chats(:sam_bao).id)
+    assert Chat.exists?(chats(:zoe_bao).id)
   end
 
   test "the chat page shows quick reply buttons that send their text" do
-    sign_in users(:angad)
+    sign_in_as_kid kids(:leo)
     messages(:bao_reply).update!(quick_replies: ["Give me a tiny step", "I feel better"])
 
-    get chat_path(chats(:angad_bao))
+    get chat_path(chats(:leo_bao))
 
     assert_select "#quick_replies button.quick-reply", count: 2
     assert_select "#quick_replies button[data-action='chat#sendQuickReply'][data-chat-text-param='Give me a tiny step']"

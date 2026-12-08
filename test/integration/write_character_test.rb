@@ -12,7 +12,7 @@ class WriteCharacterTest < ActionDispatch::IntegrationTest
   }.to_json
 
   setup do
-    sign_in users(:angad)
+    sign_in_as_kid kids(:leo)
   end
 
   test "one line fills in the whole form, and nothing is saved yet" do
@@ -71,7 +71,7 @@ class WriteCharacterTest < ActionDispatch::IntegrationTest
   test "with 10 characters, the AI isn't called" do
     9.times do |i|
       Mentor.create!(name: "Rex #{i}", specialty: "Fitness", tagline: "Go!", personality: "A dinosaur.",
-                     appearance: "A dinosaur", user: users(:angad))
+                     appearance: "A dinosaur", user: users(:angad), kid: kids(:leo))
     end
 
     with_fake_method(RubyLLM, :chat, ->(**) { raise "the AI should not be called" }) do

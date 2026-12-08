@@ -9,7 +9,8 @@ class MentorTest < ActiveSupport::TestCase
       tagline: "One push-up at a time.",
       personality: "A bouncy dinosaur who cheers loudly.",
       appearance: "A small green dinosaur in a headband",
-      user: users(:angad)
+      user: users(:angad),
+      kid: kids(:leo)
     }.merge(fields))
   end
 

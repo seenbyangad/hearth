@@ -1,6 +1,8 @@
 class MessagesController < ApplicationController
+  before_action :require_kid
+
   def create
-    @chat = current_user.chats.find(params[:chat_id])
+    @chat = current_kid.chats.find(params[:chat_id])
 
     @message = Message.new(message_params)
     @message.chat = @chat
@@ -8,9 +10,7 @@ class MessagesController < ApplicationController
 
     if @message.save
       # Saving the message shows it on the chat page straight away (see app/models/message.rb)
-      if @chat.messages.count == 1
-        @chat.update(title: @message.content.truncate(50))
-      end
+      @chat.update(title: @message.content.truncate(50)) if @chat.messages.count == 1
 
       stream_mentor_reply
 
@@ -39,14 +39,14 @@ class MessagesController < ApplicationController
 
   # What this mentor remembers about the user (the newest 20), written as a sentence for the AI
   def memories_for_instructions
-    memories = current_user.memories.where(mentor: @chat.mentor).order(created_at: :desc).limit(20)
+    memories = current_kid.memories.where(mentor: @chat.mentor).order(created_at: :desc).limit(20)
     if memories.empty?
       # Without this, mentors sometimes make up memories when asked "what do you remember about me?"
-      return "You don't remember anything about #{current_user.first_name} from earlier conversations yet. " \
+      return "You don't remember anything about #{current_kid.name} from earlier conversations yet. " \
              "If they ask, say honestly that you're still getting to know them, and never make up memories."
     end
 
-    "Things you remember about #{current_user.first_name} from earlier conversations " \
+    "Things you remember about #{current_kid.name} from earlier conversations " \
       "(use them naturally when they help, don't list them): #{memories.map(&:content).join('; ')}."
   end
 
@@ -59,7 +59,7 @@ class MessagesController < ApplicationController
 
     llm_chat.with_instructions(
       "#{@chat.mentor.system_prompt} " \
-      "The person you are talking to is called #{current_user.first_name}. " \
+      "The person you are talking to is called #{current_kid.name}. " \
       "#{memories_for_instructions}"
     )
 

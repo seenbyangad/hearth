@@ -1,0 +1,50 @@
+# A child in the family (version 6, Hearth for Kids). The parent is the user who signed up.
+# We only keep what Hearth needs: a first name or nickname, an age and an animal to tap. No email, no photo.
+class Kid < ApplicationRecord
+  belongs_to :user # the parent
+  has_many :chats, dependent: :destroy
+  has_many :memories, dependent: :destroy
+  # The friends this child made with ✨ (they wait for the parent's ✅ before the child can talk to them)
+  has_many :characters, class_name: "Mentor", dependent: :destroy
+
+  # The animals a child can pick as their face on the "Who's playing?" screen
+  AVATARS = ["🦊", "🐼", "🐸", "🦁", "🐰", "🐢", "🦄", "🐙", "🐝", "🦉", "🐳", "🦖"].freeze
+  AGES = (4..12)
+
+  normalizes :name, with: ->(name) { name.strip }
+
+  validates :name, presence: true, length: { maximum: 20 }, uniqueness: { scope: :user_id, case_sensitive: false }
+  validates :age, inclusion: { in: AGES, message: "must be between 4 and 12" }
+  validates :avatar, inclusion: { in: AVATARS }
+  validates :daily_minutes, numericality: { only_integer: true, in: 5..180 }
+
+  # The parent's form has a tick box for each village friend the child CAN talk to.
+  # We save the opposite: the ones without a tick (so new village friends are on by default).
+  def allowed_friend_ids
+    Mentor.village.where.not(id: hidden_mentor_ids).ids
+  end
+
+  def allowed_friend_ids=(ids)
+    allowed = Array(ids).reject(&:blank?).map(&:to_i)
+    self.hidden_mentor_ids = Mentor.village.ids - allowed
+  end
+
+  # Friends talk differently to a 5-year-old and an 11-year-old (see app/models/kid_rules.rb)
+  # "little" = 4 to 6, "middle" = 7 to 9, "big" = 10 to 12
+  def age_group
+    if age <= 6
+      "little"
+    elsif age <= 9
+      "middle"
+    else
+      "big"
+    end
+  end
+
+  # The friends this child can talk to: the village (minus the ones the parent turned off),
+  # plus the characters they made that the parent approved
+  def friends
+    village = Mentor.village.where.not(id: hidden_mentor_ids)
+    village.or(Mentor.where(kid: self).where.not(approved_at: nil))
+  end
+end

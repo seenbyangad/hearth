@@ -2,7 +2,7 @@ require "test_helper"
 
 class RememberJobTest < ActiveJob::TestCase
   setup do
-    @message = Message.create!(role: "user", content: "I just moved to Lisbon and I live alone", chat: chats(:angad_bao))
+    @message = Message.create!(role: "user", content: "I just moved to Lisbon and I live alone", chat: chats(:leo_bao))
   end
 
   test "saves each new fact the AI finds, one per line" do
@@ -26,7 +26,7 @@ class RememberJobTest < ActiveJob::TestCase
   end
 
   test "doesn't save what the mentor already remembers" do
-    with_fake_method(RubyLLM, :chat, ->(**) { FakeLLMChat.new("Has three deadlines this week.") }) do
+    with_fake_method(RubyLLM, :chat, ->(**) { FakeLLMChat.new("Has a spelling test on Friday.") }) do
       assert_no_difference("Memory.count") do
         RememberJob.perform_now(@message)
       end

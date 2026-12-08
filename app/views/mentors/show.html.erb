@@ -14,13 +14,15 @@
     <% end %>
     <div>
       <%# Characters say who made them %>
-      <p class="mentor-specialty"><%= "Your character · " if @mentor.character? %><%= @mentor.specialty %></p>
+      <p class="mentor-specialty"><%= "Your friend · " if @mentor.character? %><%= @mentor.specialty %></p>
       <h1 class="profile-name"><%= @mentor.name %></h1>
       <p class="profile-tagline">“<%= @mentor.tagline %>”</p>
 
-      <% if user_signed_in? %>
+      <% if kid_mode? %>
         <%# Opens my chat with this mentor, or starts it the first time %>
-        <% if @chat %>
+        <% if @mentor.waiting_for_approval? %>
+          <p class="mentor-waiting-big">⏳ <%= @mentor.name %> is waiting for your grown-up to say yes.</p>
+        <% elsif @chat %>
           <%= button_to "Continue your chat with #{@mentor.name}", mentor_chats_path(@mentor), class: "btn btn-primary btn-lg" %>
         <% else %>
           <%= button_to "Talk to #{@mentor.name}", mentor_chats_path(@mentor), class: "btn btn-primary btn-lg" %>
@@ -50,28 +52,29 @@
     </div>
   </section>
 
-  <%# Three small cards: what a chat with any mentor is like %>
+  <%# Three small cards: what playing with any friend is like %>
   <h2 class="profile-section-title">What to expect</h2>
   <div class="expect-grid">
     <div class="expect-card">
-      <i class="fa-solid fa-moon"></i>
-      <h3>Here any time</h3>
-      <p>Day or night, <%= @mentor.name %> is one message away.</p>
+      <i class="fa-solid fa-microphone"></i>
+      <h3>Talk out loud</h3>
+      <p>Hold the big button and talk. <%= @mentor.name %> talks back!</p>
     </div>
     <div class="expect-card">
-      <i class="fa-solid fa-shoe-prints"></i>
-      <h3>Small next steps</h3>
-      <p>Short, kind replies with one practical thing to try.</p>
+      <i class="fa-solid fa-book-open"></i>
+      <h3>Make things together</h3>
+      <p>Stories, books and games, made just for you.</p>
     </div>
     <div class="expect-card">
       <i class="fa-solid fa-robot"></i>
-      <h3>A friendly AI</h3>
-      <p><%= @mentor.name %> is an AI mentor, not a doctor or a therapist.</p>
+      <h3>A computer friend</h3>
+      <p><%= @mentor.name %> is an AI, not a real person. Your grown-up can see your chats.</p>
     </div>
+  </div>
   </div>
 
   <%# Logged in: what this mentor remembers about me, and a button to make them forget %>
-  <% if user_signed_in? %>
+  <% if kid_mode? %>
     <h2 class="profile-section-title mt-5">What <%= @mentor.name %> remembers about you</h2>
     <% if @memories.empty? %>
       <p class="profile-memories-empty">Nothing yet. As you chat, <%= @mentor.name %> will remember the important things you share.</p>

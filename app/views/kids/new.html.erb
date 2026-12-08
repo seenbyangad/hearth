@@ -1,0 +1,11 @@
+<div class="parent-page">
+  <%= link_to parent_path, class: "btn btn-back" do %>
+    <i class="fa-solid fa-arrow-left"></i> Parent corner
+  <% end %>
+
+  <div class="parent-card">
+    <h1>Add a child</h1>
+    <p class="text-muted">Hearth only keeps what it needs: a first name, an age and an animal. No email, no photos.</p>
+    <%= render "form", kid: @kid %>
+  </div>
+</div>

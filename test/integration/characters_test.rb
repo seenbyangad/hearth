@@ -20,17 +20,17 @@ class CharactersTest < ActionDispatch::IntegrationTest
   end
 
   test "my characters and the Create card are in my village" do
-    sign_in users(:angad)
+    sign_in_as_kid kids(:leo)
 
     get root_path
 
-    assert_select "h2", text: "Your characters"
+    assert_select "h2", text: "Friends you made"
     assert_select ".mentor-card-name", text: "Olive"
     assert_select ".create-character-card", count: 1
   end
 
   test "the form opens" do
-    sign_in users(:angad)
+    sign_in_as_kid kids(:leo)
 
     get new_mentor_path
 
@@ -39,7 +39,7 @@ class CharactersTest < ActionDispatch::IntegrationTest
   end
 
   test "creating a character saves it as mine and opens its page" do
-    sign_in users(:angad)
+    sign_in_as_kid kids(:leo)
 
     assert_difference("users(:angad).characters.count", 1) do
       post mentors_path, params: character_form
@@ -51,7 +51,7 @@ class CharactersTest < ActionDispatch::IntegrationTest
   end
 
   test "a character can't be created for someone else" do
-    sign_in users(:angad)
+    sign_in_as_kid kids(:leo)
 
     post mentors_path, params: character_form(user_id: users(:sam).id)
 
@@ -59,7 +59,7 @@ class CharactersTest < ActionDispatch::IntegrationTest
   end
 
   test "a form with missing fields shows errors and saves nothing" do
-    sign_in users(:angad)
+    sign_in_as_kid kids(:leo)
 
     assert_no_difference("Mentor.count") do
       post mentors_path, params: character_form(name: "", personality: "")
@@ -70,7 +70,7 @@ class CharactersTest < ActionDispatch::IntegrationTest
   end
 
   test "with 10 characters, the Create card is gone and the form says why" do
-    sign_in users(:angad)
+    sign_in_as_kid kids(:leo)
     9.times { |i| post mentors_path, params: character_form(name: "Rex #{i}") }
 
     get root_path
@@ -82,7 +82,7 @@ class CharactersTest < ActionDispatch::IntegrationTest
   end
 
   test "with 10 characters, the Create page sends me back to the village and says why" do
-    sign_in users(:angad)
+    sign_in_as_kid kids(:leo)
     9.times { |i| post mentors_path, params: character_form(name: "Rex #{i}") }
 
     get new_mentor_path
@@ -91,13 +91,14 @@ class CharactersTest < ActionDispatch::IntegrationTest
     assert_match "up to 10 characters", flash[:alert]
   end
 
-  test "a visitor who clicks Talk to Bao in the village comes back to Bao after logging in" do
-    get mentor_path(mentors(:pepper)) # looked at Pepper first
-    get root_path                     # then went back to the village and clicked "Talk to Bao"
-
+  test "after logging in, a parent goes to Who's playing? in parent mode" do
     post user_session_path, params: { user: { email: users(:angad).email, password: "password" } }
 
-    assert_redirected_to mentor_path(mentors(:bao))
+    assert_redirected_to play_path
+    follow_redirect!
+    assert_select "h1", text: "Who's playing?"
+    assert_select ".kid-face-name", text: "Mia"
+    assert_select ".kid-face-name", text: "Leo"
   end
 
   test "visitors can't edit, change, delete or redraw a character" do
@@ -117,13 +118,14 @@ class CharactersTest < ActionDispatch::IntegrationTest
   end
 
   test "a character's first message and starters are saved, and the chat starts with that message" do
-    sign_in users(:angad)
+    sign_in_as_kid kids(:leo)
 
     post mentors_path, params: character_form(greeting: "*stomps happily* Ready to move?",
                                               starters: ["Let's train!", "", "I'm tired"])
     rex = Mentor.find_by(name: "Rex")
     assert_equal "*stomps happily* Ready to move?", rex.greeting
     assert_equal ["Let's train!", "I'm tired"], rex.starters
+    rex.update!(approved_at: Time.current) # Leo's dad said ✅
 
     post mentor_chats_path(rex)
     follow_redirect!

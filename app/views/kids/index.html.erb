@@ -1,0 +1,17 @@
+<%# "Who's playing?": the grown-up hands over the tablet, and the child taps their own face %>
+<div class="whos-playing">
+  <h1 class="whos-playing-title">Who's playing?</h1>
+
+  <div class="whos-playing-kids">
+    <% @kids.each_with_index do |kid, index| %>
+      <%= button_to play_kid_path(kid), class: "kid-face-button kid-color-#{index % 6}" do %>
+        <span class="kid-face"><%= kid.avatar %></span>
+        <span class="kid-face-name"><%= kid.name %></span>
+      <% end %>
+    <% end %>
+  </div>
+
+  <%= link_to parent_path, class: "whos-playing-grownups" do %>
+    <i class="fa-solid fa-lock"></i> Parent corner
+  <% end %>
+</div>

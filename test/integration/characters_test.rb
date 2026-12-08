@@ -35,7 +35,7 @@ class CharactersTest < ActionDispatch::IntegrationTest
     get new_mentor_path
 
     assert_response :success
-    assert_select "h1", text: "Create a character"
+    assert_select "h1", text: "Make a new friend ✨"
   end
 
   test "creating a character saves it as mine and opens its page" do

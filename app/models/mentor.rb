@@ -51,6 +51,9 @@ class Mentor < ApplicationRecord
   # Optional: their first message, and up to 3 conversation starters of at most 40 letters each
   validates :greeting, length: { maximum: 300 }
   validate :starters_are_short
+  # Their voice: one of the voices ✨ can choose (village friends have their own, see db/seeds.rb)
+  validates :voice, inclusion: { in: CharacterWriter::VOICES }, allow_blank: true, if: :character?
+  validates :voice_style, length: { maximum: 300 }
   validate :not_too_many_characters, on: :create, if: :character?
 
   # The form sends 3 starter boxes: drop the empty ones and the spaces around them

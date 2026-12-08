@@ -1,6 +1,6 @@
 require "test_helper"
 
-# "✨ Write the rest": the AI writes a whole character from one line (see app/models/character_writer.rb)
+# "✨ Make them!": the AI writes a whole character from one line (see app/models/character_writer.rb)
 class WriteCharacterTest < ActionDispatch::IntegrationTest
   # What the (fake) AI answers: every field, as JSON
   AI_ANSWER = {
@@ -92,9 +92,36 @@ class WriteCharacterTest < ActionDispatch::IntegrationTest
   test "the Create page has the one-line box, and Edit doesn't" do
     get new_mentor_path
     assert_select "input#idea"
-    assert_select "button[formaction='#{write_mentors_path}']", text: "✨ Write the rest"
+    assert_select "button[formaction='#{write_mentors_path}']", text: "✨ Make them!"
 
     get edit_mentor_path(mentors(:olive))
     assert_select "input#idea", count: 0
+  end
+
+  test "✨ also chooses their voice, and saying the idea out loud works too" do
+    sign_in_as_kid kids(:leo)
+    answer = { name: "Sparkle", specialty: "Maths", tagline: "Numbers are magic!", personality: "A rainbow cat.",
+               appearance: "A rainbow cat", greeting: "*purrs* Hi! I'm a computer friend. Ready?",
+               starters: ["Count with me!"], voice: "coral", voice_style: "Speak with bubbly joy." }.to_json
+
+    with_fake_method(RubyLLM, :chat, ->(**) { FakeLLMChat.new(answer) }) do
+      post write_mentors_path, params: { idea: "a rainbow cat who loves maths", mentor: { name: "" } }, as: :turbo_stream
+    end
+
+    assert_includes response.body, 'value="coral"'
+    assert_includes response.body, "Meet your new friend!"
+    assert_includes response.body, 'data-action="pointerdown->recorder#start' # the microphone
+    assert_includes response.body, "recorder:heard->idea#heard"
+  end
+
+  test "the microphone works outside a chat (for the idea)" do
+    sign_in_as_kid kids(:leo)
+    recording = Rack::Test::UploadedFile.new(StringIO.new("pretend"), "audio/webm", original_filename: "recording")
+
+    with_fake_method(Voice, :listen, ->(_path) { "a sleepy cloud" }) do
+      post transcriptions_path, params: { audio: recording }
+    end
+
+    assert_equal "a sleepy cloud", response.parsed_body["text"]
   end
 end

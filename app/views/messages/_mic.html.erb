@@ -1,8 +1,9 @@
 <%# The big microphone button: hold to talk, let go to send (see recorder_controller.js) %>
+<%# In a chat, what the child said is sent as a message. heard: says what else to do with it (like the ✨ idea box). %>
 <button type="button" class="mic-button <%= local_assigns[:size] %>"
         data-controller="recorder"
-        data-recorder-url-value="<%= chat_transcriptions_path(chat) %>"
-        data-action="pointerdown->recorder#start pointerup->recorder#stop pointerleave->recorder#stop recorder:heard->chat#sendHeard contextmenu->recorder#ignore">
+        data-recorder-url-value="<%= local_assigns[:chat] ? chat_transcriptions_path(chat) : transcriptions_path %>"
+        data-action="pointerdown->recorder#start pointerup->recorder#stop pointerleave->recorder#stop recorder:heard-><%= local_assigns[:heard] || 'chat#sendHeard' %> contextmenu->recorder#ignore">
   <i class="fa-solid fa-microphone"></i>
   <span class="mic-label" data-recorder-target="label">Hold to talk</span>
 </button>

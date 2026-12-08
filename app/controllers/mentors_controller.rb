@@ -72,7 +72,7 @@ class MentorsController < ApplicationController
 
       if fields
         @mentor.assign_attributes(fields.slice("name", "specialty", "tagline", "personality",
-                                               "appearance", "greeting", "starters"))
+                                               "appearance", "greeting", "starters", "voice", "voice_style"))
       else
         @write_error = "Hearth couldn't write the character right now. Try again, or fill it in yourself."
       end
@@ -147,6 +147,7 @@ class MentorsController < ApplicationController
   # The fields a user can fill in. The AI instructions (system_prompt) are written by the Mentor model.
   def character_params
     # starters: [] means "a list of texts" (the 3 conversation starter boxes)
-    params.require(:mentor).permit(:name, :specialty, :tagline, :personality, :appearance, :greeting, starters: [])
+    params.require(:mentor).permit(:name, :specialty, :tagline, :personality, :appearance, :greeting,
+                                   :voice, :voice_style, starters: [])
   end
 end

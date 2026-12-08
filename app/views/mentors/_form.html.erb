@@ -7,24 +7,48 @@
   <% end %>
 
   <% if mentor.new_record? %>
-    <%# One line about the character, and the AI writes the rest %>
-    <div class="character-idea">
-      <label for="idea" class="form-label character-idea-label">Describe your character in one line</label>
+    <%# One idea (typed or said out loud), and the AI writes the rest (see idea_controller.js) %>
+    <div class="character-idea" data-controller="idea">
+      <label for="idea" class="form-label character-idea-label">What's your new friend like?</label>
       <div class="character-idea-row">
         <%= text_field_tag :idea, local_assigns[:idea], class: "form-control", maxlength: 200, autofocus: true,
-                           placeholder: "e.g. A sleepy owl who helps me study" %>
+                           placeholder: "e.g. A rainbow cat who loves maths", data: { idea_target: "input" } %>
         <%# formaction: this button sends the same form to MentorsController#write instead of #create. %>
         <%# formnovalidate: the empty required fields below don't stop it. %>
         <button type="submit" class="btn btn-primary character-idea-button" formaction="<%= write_mentors_path %>"
-                formnovalidate data-turbo-submits-with="✨ Writing...">✨ Write the rest</button>
+                formnovalidate data-turbo-submits-with="✨ Imagining..." data-idea-target="write">✨ Make them!</button>
+      </div>
+      <div class="character-idea-mic">
+        <span>or say it:</span>
+        <%= render "messages/mic", heard: "idea#heard" %>
       </div>
       <% if local_assigns[:write_error] %>
         <div class="character-idea-error"><%= write_error %></div>
-      <% else %>
-        <div class="form-text">Hearth fills in everything below. Change anything you like, then press Create.</div>
       <% end %>
     </div>
+
+    <%# After ✨: a little card to meet them %>
+    <% if mentor.name.present? && mentor.personality.present? %>
+      <div class="new-friend-card">
+        <p class="new-friend-kicker">Meet your new friend!</p>
+        <h2><%= mentor.name %></h2>
+        <p class="mentor-specialty"><%= mentor.specialty %></p>
+        <p class="new-friend-tagline">“<%= mentor.tagline %>”</p>
+        <% if mentor.greeting.present? %>
+          <p class="new-friend-greeting"><%= format_message(mentor.greeting) %></p>
+        <% end %>
+        <p class="new-friend-note">Hearth will draw them, and your grown-up will say yes before you can play.</p>
+      </div>
+    <% end %>
   <% end %>
+
+  <%# The details: hidden in a new friend (✨ fills them in), open when editing or when something is missing %>
+  <details class="character-details" <%= "open" if mentor.persisted? || mentor.errors.any? %>>
+    <summary><%= mentor.new_record? ? "Change the details" : "Details" %></summary>
+
+  <%# Their voice, chosen by ✨ (village friends have their own) %>
+  <%= f.hidden_field :voice %>
+  <%= f.hidden_field :voice_style %>
 
   <%= f.input :name,
               required: true,
@@ -75,7 +99,9 @@
     <div class="form-text">Things you might say first. They show as buttons in a new chat. Optional.</div>
   </div>
 
-  <%= f.button :submit, mentor.new_record? ? "Create #{mentor.name.presence || 'my character'}" : "Save changes",
+  </details>
+
+  <%= f.button :submit, mentor.new_record? ? "🎉 Make #{mentor.name.presence || 'my friend'}" : "Save changes",
                class: "btn btn-primary btn-lg",
                data: { turbo_submits_with: "Saving..." } %>
 <% end %>

@@ -48,6 +48,9 @@ Rails.application.routes.draw do
     end
   end
 
+  # The microphone outside a chat (saying the idea for a new friend)
+  resources :transcriptions, only: [:create]
+
   # The bookshelf and reading a book
   resources :books, only: [:index, :show]
 

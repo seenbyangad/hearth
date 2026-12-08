@@ -38,7 +38,14 @@ class CharacterWriter
       an AI friend (for example "I'm a computer friend"), and ends with a question. Don't use the child's name.
     - starters: exactly 3 short things the PERSON might say to them first (at most 30 letters each),
       specific to what they help with, written by the child, like "Tell me a joke!".
+    - voice: the voice that suits them best (sage: soft and calm, coral: bubbly and bright, ballad: warm and gentle,
+      shimmer: dreamy and quiet, fable: curious and lively, nova: friendly and clear, verse: expressive and playful,
+      ash: cheerful and steady).
+    - voice_style: how they speak, in one sentence, for the voice actor (like "Speak slowly and softly, with a
+      sleepy little yawn now and then.").
   TEXT
+
+  VOICES = ["sage", "coral", "ballad", "shimmer", "fable", "nova", "verse", "ash"].freeze
 
   # The fixed shape of the answer (OpenAI "structured outputs")
   SCHEMA = {
@@ -50,9 +57,12 @@ class CharacterWriter
       personality: { type: "string" },
       appearance: { type: "string" },
       greeting: { type: "string" },
-      starters: { type: "array", items: { type: "string" } }
+      starters: { type: "array", items: { type: "string" } },
+      voice: { type: "string", enum: VOICES },
+      voice_style: { type: "string" }
     },
-    required: ["name", "specialty", "tagline", "personality", "appearance", "greeting", "starters"],
+    required: ["name", "specialty", "tagline", "personality", "appearance", "greeting", "starters",
+               "voice", "voice_style"],
     additionalProperties: false
   }
 

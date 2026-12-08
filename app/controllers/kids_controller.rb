@@ -73,6 +73,7 @@ class KidsController < ApplicationController
 
   def kid_params
     # allowed_friend_ids: [] means "a list of ids" (the village friends with a tick, see app/models/kid.rb)
-    params.require(:kid).permit(:name, :age, :avatar, :daily_minutes, :voice_on, allowed_friend_ids: [])
+    params.require(:kid).permit(:name, :age, :avatar, :daily_minutes, :voice_on, :live_calls_on,
+                                allowed_friend_ids: [])
   end
 end

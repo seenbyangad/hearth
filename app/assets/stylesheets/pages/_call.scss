@@ -124,3 +124,23 @@
   justify-content: center;
   margin-bottom: 8px;
 }
+
+// ⚡ Live call (bonus)
+.live-call {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.live-call-button {
+  border-radius: 50px;
+  background: $green;
+  color: white;
+  font-weight: 800;
+
+  &:hover { color: white; background: darken($green, 8%); }
+  &.is-on-call { background: $red; }
+}
+
+.live-call-status { color: $muted; font-size: 0.9rem; font-weight: 700; }

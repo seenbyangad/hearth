@@ -23,6 +23,10 @@
                               label: "Time on Hearth each day (minutes)",
                               hint: "When it's used up, the friends say goodbye until tomorrow." %>
   <%= f.input :voice_on, label: "Friends read their answers aloud" %>
+  <%= f.input :live_calls_on, label: "⚡ Live calls (ages 10 to 12, experimental)",
+                              hint: "Talk at the same time, like a phone call. The safety net reads the call as it happens " \
+                                    "and ends it if something is wrong, but it can't check the friend's voice before your " \
+                                    "child hears it. Calls last at most 5 minutes." %>
 
   <%# Village friends: tick the ones this child can talk to %>
   <fieldset class="mb-4">

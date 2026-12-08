@@ -37,6 +37,16 @@
   <%= render "messages/quick_replies", replies: @chat.quick_replies %>
   <%= render "messages/mic", chat: @chat, size: "mic-button-big" %>
 
+  <%# ⚡ Live call (bonus): only when the parent turned it on, for 10 to 12 year olds (see live_call_controller.js) %>
+  <% if current_kid.live_calls? %>
+    <div class="live-call" data-controller="live-call"
+         data-live-call-key-url-value="<%= chat_live_call_path(@chat) %>"
+         data-live-call-line-url-value="<%= line_chat_live_call_path(@chat) %>">
+      <button type="button" class="btn live-call-button" data-live-call-target="button" data-action="live-call#toggle">⚡ Live call</button>
+      <span class="live-call-status" data-live-call-target="status">Talk at the same time, like a phone call</span>
+    </div>
+  <% end %>
+
   <%# The message form is hidden: the microphone and the buttons send through it %>
   <div class="d-none"><%= render "messages/form", chat: @chat, message: @message %></div>
 

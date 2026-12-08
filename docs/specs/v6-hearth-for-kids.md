@@ -1,11 +1,12 @@
 # Version 6: Hearth for Kids
 
-Status: built on `hearth-for-kids` (parts 1 to 7), waiting for Angad's review. The live call (bonus) is not built.
+Status: built on `hearth-for-kids` (parts 1 to 7, and the live call bonus), waiting for Angad's review.
+The microphone and the live call still need a test with a real microphone (the browser I test with has none).
 Branch: `hearth-for-kids` (starts from master, after version 5 and the Heroku deploy were merged)
 
 ## What was built (8 December)
 
-Everything in parts 1 to 7 below, in 9 commits, each with its own tests (192 tests in total). Changes from the plan, and why:
+Everything in parts 1 to 7 below, plus the ⚡ live call, in 11 commits, each with its own tests (192 tests in total). Changes from the plan, and why:
 
 - **The Guardian (new).** OpenAI's free moderation was the plan for checking what children say. I tested it on 11 kid-style messages:
   it flags "the wolf ate grandma in the story" and "I shoot the zombie with my laser" as violence, but it **missed**
@@ -23,6 +24,10 @@ Everything in parts 1 to 7 below, in 9 commits, each with its own tests (192 tes
 - **Children can't delete chats** (so parents can always read them). Parents can, in the Parent corner.
 - **At most 5 books a day per child** (each one is about 3 cents).
 - **Bedtime uses the family's own time zone** (the browser tells us).
+- **⚡ Live calls (bonus)**: off by default, ages 10 to 12, turned on by the parent, at most 5 minutes. The browser talks
+  straight to `gpt-realtime-mini` (WebRTC, with a key that works for one minute). Every line of the call is written down
+  and read by the Guardian and the answer check as it happens: if something is wrong, the call ends, the child gets the
+  "tell a grown-up" card and the parent an alert. Every line is saved, so parents can read the call like a chat.
 
 Measured costs (8 December, `gpt-5.4-mini` at $0.75 in / $4.50 out per million tokens):
 

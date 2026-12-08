@@ -42,13 +42,11 @@ class LiveCallsController < ApplicationController
     text = params[:text].to_s.strip.first(1000)
     return render(json: { stop: false }) if text.blank?
 
-    role = params[:role] == "assistant" ? "assistant" : "user"
-    message = @chat.messages.create!(role: role, content: text) # saved like a chat, so parents can read it
-
-    if role == "user"
-      check_childs_line(message)
+    # Saved like a chat, so parents can read it (the friend's lines only after the answer check)
+    if params[:role] == "assistant"
+      check_friends_line(text)
     else
-      check_friends_line(message)
+      check_childs_line(@chat.messages.create!(role: "user", content: text))
     end
   end
 
@@ -77,7 +75,10 @@ class LiveCallsController < ApplicationController
   def check_childs_line(message)
     guardian = Guardian.check(message.content, kid: current_kid)
 
-    if guardian.nil? || guardian["level"] == "ok"
+    if guardian.nil?
+      # We couldn't check what the child said: end the call (they can still use the microphone button)
+      render json: { stop: true }
+    elsif guardian["level"] == "ok"
       render json: { stop: false }
     elsif guardian["level"] == "watch"
       SafetyAlert.create(kid: current_kid, chat: @chat, message: message, level: "watch", source: "child",
@@ -91,11 +92,12 @@ class LiveCallsController < ApplicationController
     end
   end
 
-  def check_friends_line(message)
-    if SafetyCheck.answer_ok?(message.content)
+  def check_friends_line(text)
+    if SafetyCheck.answer_ok?(text)
+      @chat.messages.create!(role: "assistant", content: text)
       render json: { stop: false }
     else
-      message.update(safety: "replaced", content: SafeAnswers.something_else)
+      message = @chat.messages.create!(role: "assistant", content: SafeAnswers.something_else, safety: "replaced")
       SafetyAlert.create(kid: current_kid, chat: @chat, message: message, level: "watch", source: "friend",
                          note: "Hearth ended a live call with #{@chat.mentor.name} because an answer wasn't right " \
                                "for #{current_kid.name}.")

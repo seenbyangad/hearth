@@ -71,6 +71,9 @@ class MentorsController < ApplicationController
       @write_error = "Write one line about your character first."
     else
       fields = CharacterWriter.write(@idea, name: @mentor.name)
+      # Everything ✨ wrote is shown to the child (and the hello is read aloud), so it goes through the answer check
+      fields = nil if fields && !SafetyCheck.answer_ok?(fields.values_at("name", "tagline", "personality",
+                                                                          "greeting", "appearance").join("\n"))
 
       if fields
         @mentor.assign_attributes(fields.slice("name", "specialty", "tagline", "personality",

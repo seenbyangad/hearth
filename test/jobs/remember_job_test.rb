@@ -15,6 +15,25 @@ class RememberJobTest < ActiveJob::TestCase
     assert_equal ["Just moved to Lisbon.", "Lives alone."], Memory.order(:id).last(2).map(&:content)
   end
 
+  test "a note that fails the answer check is never saved (the child sees these notes)" do
+    checked = []
+    fake_check = lambda do |text|
+      checked << text
+      text != "Likes scary things."
+    end
+
+    with_fake_method(RubyLLM, :chat, ->(**) { FakeLLMChat.new("- Loves frogs.\n- Likes scary things.") }) do
+      with_fake_method(SafetyCheck, :answer_ok?, fake_check) do
+        assert_difference("Memory.count", 1) do
+          RememberJob.perform_now(@message)
+        end
+      end
+    end
+
+    assert_equal ["Loves frogs.", "Likes scary things."], checked
+    assert_equal "Loves frogs.", Memory.order(:id).last.content
+  end
+
   test "saves nothing when the AI says NOTHING, in any spelling" do
     ["NOTHING", "Nothing", "nothing."].each do |answer|
       with_fake_method(RubyLLM, :chat, ->(**) { FakeLLMChat.new(answer) }) do

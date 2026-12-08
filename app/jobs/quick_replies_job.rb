@@ -40,6 +40,9 @@ class QuickRepliesJob < ApplicationJob
 
     # Keep at most 3, never empty or too long
     replies = JSON.parse(answer)["replies"].map(&:strip).reject(&:blank?).select { |text| text.length <= 40 }.first(3)
+    # The buttons are shown to the child, so they go through the answer check too
+    return unless SafetyCheck.answer_ok?(replies.join("\n"))
+
     reply.update(quick_replies: replies)
 
     # Only show them if this is still the newest message (the user may already have sent another one)

@@ -25,6 +25,20 @@ class QuickRepliesJobTest < ActiveJob::TestCase
     assert_includes fake_ai.messages.last[:content], "<mentor>Bao: That sounds like a lot."
   end
 
+  test "buttons that fail the answer check are never shown" do
+    fake_ai = FakeLLMChat.new({ replies: ["Tell me more", "Something bad"] }.to_json)
+
+    assert_turbo_stream_broadcasts chats(:leo_bao), count: 0 do
+      with_fake_method(RubyLLM, :chat, ->(**) { fake_ai }) do
+        with_fake_method(SafetyCheck, :answer_ok?, ->(text) { !text.include?("bad") }) do
+          QuickRepliesJob.perform_now(@reply)
+        end
+      end
+    end
+
+    assert_empty @reply.reload.quick_replies.to_a
+  end
+
   test "doesn't show them if I already sent another message" do
     Message.create!(role: "user", content: "Actually, never mind", chat: chats(:leo_bao))
     fake_ai = FakeLLMChat.new({ replies: ["Give me a tiny step"] }.to_json)

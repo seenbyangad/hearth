@@ -66,6 +66,8 @@ class RememberJob < ApplicationJob
       next if fact.blank? || fact.upcase.delete(".") == "NOTHING" || known_memories.include?(fact)
       # A real fact has at least two words ("Lives alone."). One word, like "OK", is never a memory.
       next if fact.split.size < 2
+      # The note is shown to the child ("💭 Bao will remember..."), so it goes through the answer check too
+      next unless SafetyCheck.answer_ok?(fact)
 
       memory = Memory.create(content: fact, kid: chat.kid, mentor: chat.mentor)
       memory.broadcast_note(chat)

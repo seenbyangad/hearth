@@ -51,7 +51,8 @@ class BookJob < ApplicationJob
     story = write_story(kid, friend, chat)
 
     # Every word goes through the safety net before the child sees it
-    unless story && SafetyCheck.answer_ok?("#{story['title']}\n#{story['pages'].map { |page| page['text'] }.join("\n")}")
+    # (the picture descriptions too: they decide what the pictures show)
+    unless story && SafetyCheck.answer_ok?("#{story['title']}\n" + story["pages"].map { |page| "#{page['text']}\n#{page['picture']}" }.join("\n"))
       book.update(status: "failed")
       book.broadcast_replace_to book, target: "book_body", partial: "books/body", locals: { book: book }
       return

@@ -35,6 +35,24 @@ class WriteCharacterTest < ActionDispatch::IntegrationTest
     assert_includes fake_ai.messages.last[:content], "<idea>a sleepy owl who helps me study</idea>"
   end
 
+  test "a friend that fails the answer check is never shown" do
+    checked = nil
+    fake_check = lambda do |text|
+      checked = text
+      false
+    end
+
+    with_fake_method(RubyLLM, :chat, ->(**) { FakeLLMChat.new(AI_ANSWER) }) do
+      with_fake_method(SafetyCheck, :answer_ok?, fake_check) do
+        post write_mentors_path, params: { idea: "a sleepy owl", mentor: { name: "" } }, as: :turbo_stream
+      end
+    end
+
+    assert_includes response.body, "Hearth couldn&#39;t write the character right now"
+    assert_not_includes response.body, "Steady wings, focused mind."
+    assert_includes checked, "*blinks slowly* Ready to study?" # the hello is checked too
+  end
+
   test "a name I already typed is kept" do
     fake_ai = FakeLLMChat.new(AI_ANSWER)
 

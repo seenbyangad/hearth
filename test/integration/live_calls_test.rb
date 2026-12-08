@@ -74,6 +74,26 @@ class LiveCallsTest < ActionDispatch::IntegrationTest
     assert_equal "replaced", chats(:leo_bao).messages.order(:created_at).last.safety
   end
 
+  test "a friend's line is only saved once it passed the check" do
+    sign_in_as_kid kids(:leo)
+
+    post line_chat_live_call_path(chats(:leo_bao)), params: { role: "assistant", text: "Frogs can jump far!" }, as: :json
+
+    assert_not response.parsed_body["stop"]
+    last = chats(:leo_bao).messages.order(:created_at).last
+    assert_equal ["assistant", "Frogs can jump far!", nil], [last.role, last.content, last.safety]
+  end
+
+  test "if the Guardian can't check what the child said, the call ends (it fails closed)" do
+    sign_in_as_kid kids(:leo)
+
+    with_fake_method(Guardian, :check, ->(*_args, **_options) {}) do
+      post line_chat_live_call_path(chats(:leo_bao)), params: { role: "user", text: "hello" }, as: :json
+    end
+
+    assert response.parsed_body["stop"]
+  end
+
   test "Mia can't use Leo's call" do
     sign_in_as_kid kids(:mia)
 

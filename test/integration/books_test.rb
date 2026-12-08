@@ -62,14 +62,22 @@ class BooksTest < ActionDispatch::IntegrationTest
   test "a book that fails the safety check is never shown" do
     book = kids(:leo).books.create!(mentor: mentors(:bao))
 
+    checked = nil
+    fake_check = lambda do |text|
+      checked = text
+      false
+    end
+
     with_fake_method(RubyLLM, :chat, ->(**) { FakeLLMChat.new(STORY) }) do
-      with_fake_method(SafetyCheck, :answer_ok?, ->(_text) { false }) do
+      with_fake_method(SafetyCheck, :answer_ok?, fake_check) do
         BookJob.perform_now(book, chats(:leo_bao))
       end
     end
 
     assert_equal "failed", book.reload.status
     assert_equal 0, book.pages.count
+    # The picture descriptions are checked too: they decide what the pictures show
+    JSON.parse(STORY)["pages"].each { |page| assert_includes checked, page["picture"] }
   end
 
   test "BookPageJob draws the picture, records the page read aloud, and the book is ready after the last page" do

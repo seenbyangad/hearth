@@ -73,10 +73,13 @@ module ActiveSupport
   end
 end
 
-module ActionDispatch
-  class IntegrationTest
-    # The safety net (Guardian and SafetyCheck) calls OpenAI too. In tests, it says "all fine" by default,
-    # so tests about other things don't need to think about it. Safety tests swap these for other answers.
+# The safety net (Guardian and SafetyCheck) calls OpenAI too. In page tests and job tests, it says "all fine"
+# by default, so tests about other things don't need to think about it (and never call OpenAI).
+# Safety tests swap these for other answers. test/models/safety_test.rb tests the real ones.
+module FakeSafetyNet
+  extend ActiveSupport::Concern
+
+  included do
     setup do
       @real_guardian_check = Guardian.method(:check)
       @real_answer_ok = SafetyCheck.method(:answer_ok?)
@@ -88,6 +91,18 @@ module ActionDispatch
       Guardian.define_singleton_method(:check, @real_guardian_check)
       SafetyCheck.define_singleton_method(:answer_ok?, @real_answer_ok)
     end
+  end
+end
+
+module ActiveJob
+  class TestCase
+    include FakeSafetyNet
+  end
+end
+
+module ActionDispatch
+  class IntegrationTest
+    include FakeSafetyNet
 
     # Lets tests log in with sign_in(users(:angad))
     include Devise::Test::IntegrationHelpers

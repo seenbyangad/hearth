@@ -41,7 +41,7 @@ class MentorTest < ActiveSupport::TestCase
     character.valid?
 
     assert_includes character.system_prompt, "You are Rex"
-    assert_includes character.system_prompt, "helps with Fitness"
+    assert_includes character.system_prompt, "loves Fitness"
     assert_includes character.system_prompt, "A bouncy dinosaur who cheers loudly."
     assert_includes character.system_prompt, Mentor::SAFETY_RULES
   end

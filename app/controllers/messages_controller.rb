@@ -55,12 +55,12 @@ class MessagesController < ApplicationController
     # An empty mentor message: it shows up as the typing dots
     @reply = Message.create(role: "assistant", content: "", chat: @chat)
 
-    llm_chat = RubyLLM.chat(model: "gpt-4.1-mini")
+    # gpt-5.4-mini: OpenAI asks apps for children to use its newest models (and it's fast: about 0.7 seconds)
+    llm_chat = RubyLLM.chat(model: "gpt-5.4-mini")
 
+    # Hearth's rules for children come first and last, around the friend's personality (see app/models/kid_rules.rb)
     llm_chat.with_instructions(
-      "#{@chat.mentor.system_prompt} " \
-      "The person you are talking to is called #{current_kid.name}. " \
-      "#{memories_for_instructions}"
+      KidRules.instructions(mentor: @chat.mentor, kid: current_kid, memories: memories_for_instructions)
     )
 
     # A character's first message starts the conversation (the AI also copies its voice from it)

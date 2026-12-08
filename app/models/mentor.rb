@@ -39,7 +39,7 @@ class Mentor < ApplicationRecord
 
   # Two village mentors can't have the same name, and you can't give two of your characters the same name
   # (capital letters don't count: "olive" and "Olive" are the same name)
-  validates :name, presence: true, uniqueness: { scope: %i[user_id kid_id], case_sensitive: false },
+  validates :name, presence: true, uniqueness: { scope: [:user_id, :kid_id], case_sensitive: false },
                    length: { maximum: 30 }
   validates :specialty, presence: true, length: { maximum: 30 }
   validates :system_prompt, presence: true

@@ -2,7 +2,7 @@
 # and "play" (a child taps their face and kid mode starts).
 class KidsController < ApplicationController
   before_action :require_parent_mode
-  before_action :set_kid, only: %i[edit update destroy play]
+  before_action :set_kid, only: [:show, :edit, :update, :destroy, :play]
 
   # "Who's playing?": one big face per child
   def index
@@ -10,6 +10,17 @@ class KidsController < ApplicationController
     redirect_to parent_path unless current_user.pin_set? && current_user.kids.any?
 
     @kids = current_user.kids.order(:created_at)
+  end
+
+  # One child in the Parent corner: their days, chats, memories and books
+  def show
+    @today = family_time.to_date
+    @summaries = @kid.daily_summaries.where.not(text: nil).order(day: :desc).limit(7)
+    @chats = @kid.chats.includes(:mentor).order(updated_at: :desc)
+    @alerts = @kid.safety_alerts.includes(:message, chat: :mentor).order(created_at: :desc).limit(20)
+    @memories = @kid.memories.includes(:mentor).order(created_at: :desc)
+    @books = @kid.books.where(status: "ready").includes(:mentor).order(created_at: :desc)
+    @week_minutes = @kid.screen_times.where(day: (@today - 6)..@today).sum(:seconds) / 60
   end
 
   def new

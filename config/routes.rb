@@ -7,7 +7,7 @@ Rails.application.routes.draw do
   # Version 6, Hearth for Kids (see docs/specs/v6-hearth-for-kids.md)
   get "play", to: "kids#index", as: :play     # "Who's playing?"
   get "parent", to: "parent#show", as: :parent # the Parent corner
-  resources :kids, only: [:new, :create, :edit, :update, :destroy] do
+  resources :kids, only: [:show, :new, :create, :edit, :update, :destroy] do
     member do
       post :play # a child taps their face: kid mode starts
     end
@@ -20,6 +20,8 @@ Rails.application.routes.draw do
   get "goodnight", to: "goodnight#show", as: :goodnight
   # The parent's family settings (bedtime)
   patch "parent", to: "parent#update"
+  get "parent/chats/:id", to: "parent#chat", as: :parent_chat # reading a child's chat
+  resources :safety_alerts, only: [:update]                     # "Seen" on an alert
   root to: "mentors#index" # the village is the home page (anyone can look around)
 
   resources :mentors, only: [:index, :show, :new, :create, :edit, :update, :destroy] do

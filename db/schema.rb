@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_160000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_170000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -80,6 +80,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_160000) do
     t.index ["kid_id", "mentor_id"], name: "index_chats_on_kid_id_and_mentor_id", unique: true
     t.index ["kid_id"], name: "index_chats_on_kid_id"
     t.index ["mentor_id"], name: "index_chats_on_mentor_id"
+  end
+
+  create_table "daily_summaries", force: :cascade do |t|
+    t.bigint "kid_id", null: false
+    t.date "day", null: false
+    t.text "text"
+    t.integer "messages_count", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["kid_id", "day"], name: "index_daily_summaries_on_kid_id_and_day", unique: true
+    t.index ["kid_id"], name: "index_daily_summaries_on_kid_id"
   end
 
   create_table "kids", force: :cascade do |t|
@@ -186,6 +197,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_160000) do
   add_foreign_key "books", "mentors"
   add_foreign_key "chats", "kids"
   add_foreign_key "chats", "mentors"
+  add_foreign_key "daily_summaries", "kids"
   add_foreign_key "kids", "users"
   add_foreign_key "memories", "kids"
   add_foreign_key "memories", "mentors"

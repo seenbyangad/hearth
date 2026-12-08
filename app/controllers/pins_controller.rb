@@ -2,7 +2,7 @@
 # - new / create: "Grown-ups only": type the PIN to leave kid mode and open the Parent corner
 # - edit / update: choose or change the PIN (in parent mode)
 class PinsController < ApplicationController
-  before_action :require_parent_mode, only: %i[edit update]
+  before_action :require_parent_mode, only: [:edit, :update]
 
   # After 5 wrong PINs, wait 5 minutes (so a child can't just try every number)
   MAX_TRIES = 5

@@ -3,7 +3,7 @@ class MemoriesController < ApplicationController
   def destroy
     if parent_mode?
       @memory = current_user.memories.find(params[:id])
-      back_to = parent_path
+      back_to = kid_path(@memory.kid)
     elsif kid_mode?
       @memory = current_kid.memories.find(params[:id])
       back_to = mentor_path(@memory.mentor)

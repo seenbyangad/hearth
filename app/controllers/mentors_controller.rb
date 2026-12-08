@@ -1,9 +1,9 @@
 class MentorsController < ApplicationController
   # Like Dippy: anyone can look at the mentors. You only need an account to chat.
-  skip_before_action :authenticate_user!, only: %i[index show]
+  skip_before_action :authenticate_user!, only: [:index, :show]
   # Logged in, the village is for the child who is playing (a grown-up goes to "Who's playing?" first)
-  before_action :require_kid, except: %i[index show approve destroy]
-  before_action :require_kid_when_logged_in, only: %i[index show]
+  before_action :require_kid, except: [:index, :show, :approve, :destroy]
+  before_action :require_kid_when_logged_in, only: [:index, :show]
   # Approving a child's character is for grown-ups
   before_action :require_parent_mode, only: [:approve]
 

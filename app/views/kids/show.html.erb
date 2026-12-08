@@ -1,0 +1,80 @@
+<%# One child in the Parent corner %>
+<div class="parent-page">
+  <%= link_to parent_path, class: "btn btn-back" do %>
+    <i class="fa-solid fa-arrow-left"></i> Parent corner
+  <% end %>
+
+  <div class="parent-header">
+    <div class="d-flex align-items-center gap-3">
+      <div class="parent-kid-face parent-kid-face-big"><%= @kid.avatar %></div>
+      <div>
+        <h1><%= @kid.name %></h1>
+        <p class="text-muted mb-0"><%= @kid.age %> years old · <%= @kid.minutes_on(@today) %> minutes today · <%= @week_minutes %> minutes this week</p>
+      </div>
+    </div>
+    <%= link_to edit_kid_path(@kid), class: "btn btn-outline-secondary" do %>
+      <i class="fa-solid fa-gear"></i> Settings
+    <% end %>
+  </div>
+
+  <h2 class="parent-section-title">What they talked about</h2>
+  <div class="parent-card">
+    <% if @summaries.empty? %>
+      <p class="text-muted mb-0">Nothing yet. The summary appears after <%= @kid.name %>'s first chat of the day.</p>
+    <% end %>
+    <% @summaries.each do |summary| %>
+      <p><strong><%= summary.day == @today ? "Today" : summary.day.strftime("%A %-d %B") %>:</strong> <%= summary.text %></p>
+    <% end %>
+  </div>
+
+  <% if @alerts.any? %>
+    <h2 class="parent-section-title">Safety net</h2>
+    <% @alerts.each do |alert| %>
+      <%= render "parent/alert", alert: alert, back: "kid" %>
+    <% end %>
+  <% end %>
+
+  <h2 class="parent-section-title">Chats</h2>
+  <div class="parent-card">
+    <% if @chats.empty? %>
+      <p class="text-muted mb-0">No chats yet.</p>
+    <% end %>
+    <% @chats.each do |chat| %>
+      <div class="parent-row">
+        <%= mentor_avatar(chat.mentor, "avatar-sm") %>
+        <div class="flex-grow-1">
+          <strong><%= chat.mentor.name %></strong> · <span class="text-muted"><%= chat.preview %></span>
+        </div>
+        <%= link_to "Read", parent_chat_path(chat), class: "btn btn-sm btn-outline-secondary" %>
+      </div>
+    <% end %>
+  </div>
+
+  <h2 class="parent-section-title">What the friends remember</h2>
+  <div class="parent-card">
+    <% if @memories.empty? %>
+      <p class="text-muted mb-0">Nothing yet. Friends remember small things, like a pet's name. Never private details.</p>
+    <% end %>
+    <% @memories.each do |memory| %>
+      <div class="parent-row">
+        <span>💭 <strong><%= memory.mentor.name %>:</strong> <%= memory.content %></span>
+        <%= button_to "Forget", memory_path(memory), method: :delete, class: "btn btn-sm btn-forget" %>
+      </div>
+    <% end %>
+  </div>
+
+  <% if @books.any? %>
+    <h2 class="parent-section-title">Books</h2>
+    <div class="parent-books">
+      <% @books.each do |book| %>
+        <%= link_to book_path(book), class: "parent-book" do %>
+          <% if book.cover&.attached? %>
+            <%= image_tag rails_blob_path(book.cover, only_path: true), alt: "" %>
+          <% end %>
+          <span><%= book.title %></span>
+          <small>with <%= book.mentor.name %></small>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</div>

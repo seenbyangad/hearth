@@ -1,0 +1,29 @@
+<%# A grown-up reading their child's chat (read only) %>
+<div class="parent-page">
+  <%= link_to kid_path(@chat.kid), class: "btn btn-back" do %>
+    <i class="fa-solid fa-arrow-left"></i> <%= @chat.kid.name %>
+  <% end %>
+
+  <div class="parent-header">
+    <div class="d-flex align-items-center gap-3">
+      <%= mentor_avatar(@chat.mentor, "avatar-md") %>
+      <h1><%= @chat.kid.name %> and <%= @chat.mentor.name %></h1>
+    </div>
+    <%= button_to chat_path(@chat), method: :delete, class: "btn btn-outline-danger btn-sm",
+                  form: { data: { turbo_confirm: "Delete this chat? This can't be undone." } } do %>
+      <i class="fa-regular fa-trash-can"></i> Delete chat
+    <% end %>
+  </div>
+
+  <div class="parent-card parent-transcript">
+    <% @chat.messages.order(:created_at).each do |message| %>
+      <% alert = @alerts_by_message[message.id] %>
+      <div class="parent-line <%= "parent-line-#{alert.level}" if alert && message.role == 'user' %>">
+        <span class="parent-line-who"><%= message.role == "user" ? "#{@chat.kid.avatar} #{@chat.kid.name}" : @chat.mentor.name %></span>
+        <span><%= format_message(message.content) %></span>
+        <% if message.safety == "grown_up" %><span class="badge text-bg-warning">pre-written answer</span><% end %>
+        <% if message.safety == "replaced" %><span class="badge text-bg-secondary">answer stopped by Hearth</span><% end %>
+      </div>
+    <% end %>
+  </div>
+</div>

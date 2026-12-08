@@ -7,6 +7,7 @@ class Kid < ApplicationRecord
   has_many :chats, dependent: :destroy
   has_many :screen_times, dependent: :destroy
   has_many :books, dependent: :destroy
+  has_many :daily_summaries, dependent: :destroy
   has_many :memories, dependent: :destroy
   # The friends this child made with ✨ (they wait for the parent's ✅ before the child can talk to them)
   has_many :characters, class_name: "Mentor", dependent: :destroy

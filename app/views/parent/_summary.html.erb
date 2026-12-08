@@ -1,0 +1,8 @@
+<%# "What they talked about" today (replaced live when DailySummaryJob writes it) %>
+<div id="summary_kid_<%= kid.id %>" class="parent-summary">
+  <% if summary&.text.present? %>
+    <p class="mb-0">✨ <%= summary.text %></p>
+  <% else %>
+    <p class="mb-0 text-muted">No chats today yet.</p>
+  <% end %>
+</div>

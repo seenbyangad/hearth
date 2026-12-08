@@ -63,6 +63,31 @@ class ParentCornerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "the summary is for the family's day, in their time zone" do
+    sign_in_as_parent users(:angad)
+    cookies[:time_zone] = "Pacific/Auckland"
+
+    travel_to Time.utc(2026, 12, 8, 20, 0) do # already December 9 in Auckland
+      get parent_path
+    end
+
+    job = enqueued_jobs.find { |enqueued| enqueued["job_class"] == "DailySummaryJob" }
+    assert_equal "Pacific/Auckland", job["arguments"].last
+  end
+
+  test "DailySummaryJob only reads the messages from that day in the family's time zone" do
+    Message.create!(chat: chats(:leo_bao), role: "user", content: "Auckland morning", created_at: Time.utc(2026, 12, 8, 20))
+    Message.create!(chat: chats(:leo_bao), role: "user", content: "Auckland yesterday", created_at: Time.utc(2026, 12, 8, 9))
+    fake_ai = FakeLLMChat.new("Leo said good morning.")
+
+    with_fake_method(RubyLLM, :chat, ->(**) { fake_ai }) do
+      DailySummaryJob.perform_now(kids(:leo), Date.new(2026, 12, 9), "Pacific/Auckland")
+    end
+
+    assert_includes fake_ai.messages.last[:content], "Auckland morning"
+    assert_not_includes fake_ai.messages.last[:content], "Auckland yesterday"
+  end
+
   test "DailySummaryJob writes a short summary, and only again when there are new messages" do
     today = Time.zone.today
     Message.create!(chat: chats(:leo_bao), role: "user", content: "I love frogs")

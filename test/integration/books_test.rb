@@ -148,6 +148,19 @@ class BooksTest < ActionDispatch::IntegrationTest
     assert_match "5 books today", flash[:alert]
   end
 
+  test "the 5 books a day follow the family's day, not the server's" do
+    sign_in_as_kid kids(:leo)
+    cookies[:time_zone] = "Pacific/Auckland"
+
+    travel_to Time.utc(2026, 12, 8, 20, 0) do # 20:00 in London is already 9am tomorrow in Auckland
+      5.times { kids(:leo).books.create!(mentor: mentors(:bao), created_at: 10.hours.ago) } # 11pm yesterday in Auckland
+
+      assert_enqueued_jobs 1, only: BookJob do
+        post chat_books_path(chats(:leo_bao))
+      end
+    end
+  end
+
   test "🖍️ a ready book becomes a colouring book, drawn as outlines" do
     book = kids(:leo).books.create!(mentor: mentors(:bao), title: "The Brave Little Dragon", status: "ready")
     page = book.pages.create!(position: 1, text: "Once upon a time.", picture_description: "A dragon.")

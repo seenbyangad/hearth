@@ -11,8 +11,10 @@ class DailySummaryJob < ApplicationJob
     If they seemed worried or sad about something, mention it gently. Use the child's name. No lists, no emoji.
   TEXT
 
-  def perform(kid, day)
-    messages = Message.joins(:chat).where(chats: { kid_id: kid.id }, created_at: day.all_day)
+  # zone_name: the family's time zone, like "Europe/Lisbon" (a day in Lisbon isn't the same hours as on the server)
+  def perform(kid, day, zone_name = Time.zone.name)
+    whole_day = day.in_time_zone(zone_name).all_day
+    messages = Message.joins(:chat).where(chats: { kid_id: kid.id }, created_at: whole_day)
                       .includes(chat: :mentor).order(:created_at)
     return if messages.empty?
 
@@ -23,7 +25,7 @@ class DailySummaryJob < ApplicationJob
       speaker = message.role == "user" ? kid.name : message.chat.mentor.name
       "#{speaker}: #{message.content.to_s.first(300)}"
     end
-    books = kid.books.where(created_at: day.all_day).where.not(title: nil).pluck(:title)
+    books = kid.books.where(created_at: whole_day).where.not(title: nil).pluck(:title)
 
     llm_chat = RubyLLM.chat(model: "gpt-5.4-mini")
     llm_chat.with_instructions(INSTRUCTIONS)

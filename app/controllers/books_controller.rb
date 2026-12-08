@@ -32,7 +32,8 @@ class BooksController < ApplicationController
   def create
     chat = current_kid.friend_chats.find(params[:chat_id])
 
-    if current_kid.books.where(created_at: Time.current.all_day).count >= MAX_PER_DAY
+    # (the family's day, not the server's)
+    if current_kid.books.where(created_at: family_time.all_day).count >= MAX_PER_DAY
       redirect_to chat_path(chat), alert: "That's 5 books today! Let's make more tomorrow.", status: :see_other
       return
     end

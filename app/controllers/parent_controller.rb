@@ -15,7 +15,8 @@ class ParentController < ApplicationController
 
     # "What they talked about" today: written in the background if there's something new
     @summaries = DailySummary.where(kid: @kids, day: @today).index_by(&:kid_id)
-    @kids.each { |kid| DailySummaryJob.perform_later(kid, @today) }
+    # (with the family's time zone, so "today" means the same day for the job as for the parent)
+    @kids.each { |kid| DailySummaryJob.perform_later(kid, @today, family_time.time_zone.name) }
 
     @books = Book.where(kid: @kids, status: "ready").includes(:kid, :mentor).order(created_at: :desc).limit(8)
   end

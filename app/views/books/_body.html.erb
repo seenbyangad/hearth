@@ -29,5 +29,14 @@
       <button type="button" class="btn book-arrow" data-action="book#next" data-book-target="next" title="Next page">▶</button>
     </div>
     <p class="book-counter" data-book-target="counter"></p>
+
+    <% if book.ready? %>
+      <%# 🖍️ The same pictures as black outlines, to print and colour in %>
+      <% if book.pages.any? { |page| page.colouring.attached? } || !kid_mode? %>
+        <%= link_to "🖍️ Colouring pages", colouring_book_path(book), class: "btn btn-book mt-2" %>
+      <% else %>
+        <%= button_to "🖍️ Make a colouring book", make_colouring_book_path(book), class: "btn btn-book mt-2" %>
+      <% end %>
+    <% end %>
   <% end %>
 </div>

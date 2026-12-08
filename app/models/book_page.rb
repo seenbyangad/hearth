@@ -4,6 +4,8 @@ class BookPage < ApplicationRecord
 
   has_one_attached :picture
   has_one_attached :audio
+  # The same picture as black outlines, to print and colour in (see ColouringJob)
+  has_one_attached :colouring
 
   validates :text, presence: true
 

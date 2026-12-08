@@ -141,3 +141,33 @@
   text-align: center;
   font-size: 1.2rem;
 }
+
+// 🖍️ Colouring pages
+.colouring-book { max-width: 720px; margin: 0 auto; text-align: center; }
+.colouring-top { display: flex; justify-content: space-between; align-items: center; }
+
+.colouring-page {
+  margin: 24px 0;
+  padding: 16px;
+  border-radius: 20px;
+  background: white;
+
+  img { width: 100%; max-width: 640px; }
+}
+
+.colouring-waiting {
+  padding: 120px 0;
+  color: $muted;
+  font-weight: 800;
+
+  span { display: inline-block; font-size: 2.5rem; }
+}
+
+.colouring-text { margin: 12px 0 0; font-size: 1.2rem; font-weight: 700; }
+
+// When printing: only the colouring pages, one per sheet of paper
+@media print {
+  .sidebar, .no-print, .alert { display: none !important; }
+  .app-main { padding: 0 !important; margin: 0 !important; }
+  .colouring-page { page-break-after: always; border-radius: 0; }
+}

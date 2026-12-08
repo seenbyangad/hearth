@@ -1,0 +1,18 @@
+<%# 🖍️ The colouring pages, ready to print (the pictures fill in live, see ColouringJob) %>
+<%= turbo_stream_from @book %>
+
+<div class="colouring-book">
+  <div class="colouring-top no-print">
+    <%= link_to book_path(@book), class: "btn btn-back" do %>
+      <i class="fa-solid fa-arrow-left"></i> Back to the book
+    <% end %>
+    <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ Print</button>
+  </div>
+
+  <h1 class="book-title"><%= @book.title %></h1>
+  <p class="book-byline">A colouring book by <%= @book.kid.name %> and <%= @book.mentor.name %></p>
+
+  <% @book.pages.each do |page| %>
+    <%= render "books/colouring_page", page: page %>
+  <% end %>
+</div>

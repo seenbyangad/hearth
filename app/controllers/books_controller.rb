@@ -1,6 +1,6 @@
 # Picture books (version 6, "Make a book together"): the bookshelf, one book, and "📖 Make a book" in a chat
 class BooksController < ApplicationController
-  before_action :require_kid, except: [:show]
+  before_action :require_kid, except: [:show, :colouring]
 
   # Each book costs about 3 cents (4 pictures and the words read aloud), so at most 5 a day per child
   MAX_PER_DAY = 5
@@ -12,13 +12,20 @@ class BooksController < ApplicationController
 
   # Reading a book (children read their own books, and parents can read their children's books too)
   def show
-    if parent_mode?
-      @book = Book.where(kid: current_user.kids).find(params[:id])
-    elsif kid_mode?
-      @book = current_kid.books.find(params[:id])
-    else
-      redirect_to new_pin_path
-    end
+    find_book_for_kid_or_parent
+  end
+
+  # 🖍️ "Make a colouring book": the 4 pictures again, as black outlines to print (about 2 cents)
+  def make_colouring
+    book = current_kid.books.find(params[:id])
+    ColouringJob.perform_later(book) if book.ready? && book.pages.none? { |page| page.colouring.attached? }
+
+    redirect_to colouring_book_path(book), status: :see_other
+  end
+
+  # The colouring pages, ready to print (for the child, or the parent who prints them)
+  def colouring
+    find_book_for_kid_or_parent
   end
 
   # "📖 Make a book" in a chat
@@ -33,5 +40,17 @@ class BooksController < ApplicationController
     book = current_kid.books.create!(mentor: chat.mentor)
     BookJob.perform_later(book, chat)
     redirect_to book_path(book), status: :see_other
+  end
+
+  private
+
+  def find_book_for_kid_or_parent
+    if parent_mode?
+      @book = Book.where(kid: current_user.kids).find(params[:id])
+    elsif kid_mode?
+      @book = current_kid.books.find(params[:id])
+    else
+      redirect_to new_pin_path
+    end
   end
 end

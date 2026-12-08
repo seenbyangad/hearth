@@ -139,4 +139,27 @@ class BooksTest < ActionDispatch::IntegrationTest
     end
     assert_match "5 books today", flash[:alert]
   end
+
+  test "🖍️ a ready book becomes a colouring book, drawn as outlines" do
+    book = kids(:leo).books.create!(mentor: mentors(:bao), title: "The Brave Little Dragon", status: "ready")
+    page = book.pages.create!(position: 1, text: "Once upon a time.", picture_description: "A dragon.")
+    sign_in_as_kid kids(:leo)
+
+    assert_enqueued_with(job: ColouringJob) do
+      post make_colouring_book_path(book)
+    end
+    assert_redirected_to colouring_book_path(book)
+
+    prompts = []
+    fake_paint = lambda do |prompt, **_options|
+      prompts << prompt
+      Struct.new(:to_blob).new("RIFF pretend webp")
+    end
+    with_fake_method(RubyLLM, :paint, fake_paint) { ColouringJob.perform_now(book) }
+
+    assert page.reload.colouring.attached?
+    assert_includes prompts.first, "black outlines"
+    get colouring_book_path(book)
+    assert_select ".colouring-page img"
+  end
 end

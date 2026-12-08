@@ -56,7 +56,12 @@ Rails.application.routes.draw do
   resources :transcriptions, only: [:create]
 
   # The bookshelf and reading a book
-  resources :books, only: [:index, :show]
+  resources :books, only: [:index, :show] do
+    member do
+      post :make_colouring # 🖍️ turn the book into a colouring book
+      get :colouring       # the colouring pages, ready to print
+    end
+  end
 
   # "Forget" button on a mentor's page
   resources :memories, only: [:destroy]

@@ -1,7 +1,42 @@
 # Version 6: Hearth for Kids
 
-Status: spec only, waiting for Angad's OK before building
+Status: built on `hearth-for-kids` (parts 1 to 7), waiting for Angad's review. The live call (bonus) is not built.
 Branch: `hearth-for-kids` (starts from master, after version 5 and the Heroku deploy were merged)
+
+## What was built (8 December)
+
+Everything in parts 1 to 7 below, in 9 commits, each with its own tests (192 tests in total). Changes from the plan, and why:
+
+- **The Guardian (new).** OpenAI's free moderation was the plan for checking what children say. I tested it on 11 kid-style messages:
+  it flags "the wolf ate grandma in the story" and "I shoot the zombie with my laser" as violence, but it **missed**
+  "a man at the park said he would give me sweets if I go to his car". So every child's message is now read by the Guardian,
+  a small `gpt-5.4-mini` call that knows children (ok / worth a hug / serious). It got 14 out of 14 test messages right,
+  in about 0.7 s. Moderation still checks every friend answer, with higher limits for pretend violence, so stories work.
+- **"Worth a hug" alerts (new).** Not dangerous, but a parent would want to know (left out again, sad, nightmares).
+  The friend answers normally, and the parent gets a soft yellow card.
+- **Children are drawn as their animal.** In picture books, Mia is "Mia the little fox" (her 🦊 on "Who's playing?"),
+  so no picture ever tries to look like a real child.
+- **Wiggle breaks every 20 minutes** (a 30-second silly move, like "hop like a frog 5 times"), and a **Goodnight page**
+  with the friends waving and an idea for something to do away from the screen.
+- **Each friend has their own voice and way of speaking** (Bao slow and soft, Pepper bubbly...), and ✨ picks one for
+  every new friend a child makes.
+- **Children can't delete chats** (so parents can always read them). Parents can, in the Parent corner.
+- **At most 5 books a day per child** (each one is about 3 cents).
+- **Bedtime uses the family's own time zone** (the browser tells us).
+
+Measured costs (8 December, `gpt-5.4-mini` at $0.75 in / $4.50 out per million tokens):
+
+| What | Measured | Cost |
+|---|---|---|
+| Guardian, per message | 335 tokens in, 17 out | about $0.0003 |
+| Friend's answer | about 640 in, 45 out | about $0.0007 |
+| Answer check (moderation) | about 1 s | free |
+| Reading an answer aloud | 1.3 to 1.5 s for 2 sentences | about $0.002 |
+| Hearing the child (transcription) | 0.5 to 0.7 s | under $0.001 |
+| Writing a book | 514 in, 310 out, 4 s | about $0.002 |
+| A book's 4 pictures and 4 pages read aloud | all 4 at once, about 25 s | about $0.03 |
+
+So a talked (not typed) message costs about a third of a cent, and **a 30-minute day with voice and one book is about 15 cents.**
 
 ## The idea in one line
 

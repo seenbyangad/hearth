@@ -7,7 +7,7 @@ class MessagesTest < ActionDispatch::IntegrationTest
     sign_in_as_kid kids(:leo)
   end
 
-  test "sending a message saves it and the mentor's streamed reply, spaces included" do
+  test "sending a message saves it and the friend's reply" do
     fake_ai = FakeLLMChat.new("Breathe in for 4 seconds.")
 
     with_fake_method(RubyLLM, :chat, ->(**) { fake_ai }) do

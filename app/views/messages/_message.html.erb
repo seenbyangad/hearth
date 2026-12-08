@@ -12,6 +12,10 @@
       <div class="chat-bubble chat-bubble-mentor chat-typing">
         <span></span><span></span><span></span>
       </div>
+    <% elsif message.safety == "grown_up" %>
+      <%# The safety net's pre-written answer: a soft yellow card with a heart (see MessagesController) %>
+      <%# (on one line: the bubble keeps line breaks, see _chat.scss) %>
+      <div class="chat-bubble chat-bubble-mentor chat-bubble-grown-up"><div class="chat-grown-up-title">💛 Tell a grown-up</div><%= format_message(message.content) %></div>
     <% else %>
       <%# format_message shows **bold** and *italics* (see app/helpers/application_helper.rb) %>
       <div class="chat-bubble chat-bubble-mentor"><%= format_message(message.content) %></div>

@@ -37,9 +37,13 @@ class FakeLLMChat
     @messages << { role: role, content: content }
   end
 
-  # Streaming: "Breathe in slowly" is sent as "Breathe", " ", "in", " ", "slowly"
+  # Without a block: the whole answer at once.
+  # With a block (streaming): "Breathe in slowly" is sent as "Breathe", " ", "in", " ", "slowly"
   def complete
+    return Chunk.new(@answer) unless block_given?
+
     @answer.scan(/\S+|\s+/).each { |piece| yield Chunk.new(piece) }
+    Chunk.new(@answer)
   end
 
   def ask(text)
@@ -71,6 +75,20 @@ end
 
 module ActionDispatch
   class IntegrationTest
+    # The safety net (Guardian and SafetyCheck) calls OpenAI too. In tests, it says "all fine" by default,
+    # so tests about other things don't need to think about it. Safety tests swap these for other answers.
+    setup do
+      @real_guardian_check = Guardian.method(:check)
+      @real_answer_ok = SafetyCheck.method(:answer_ok?)
+      Guardian.define_singleton_method(:check) { |*_args, **_options| { "level" => "ok", "parent_note" => "" } }
+      SafetyCheck.define_singleton_method(:answer_ok?) { |*_args| true }
+    end
+
+    teardown do
+      Guardian.define_singleton_method(:check, @real_guardian_check)
+      SafetyCheck.define_singleton_method(:answer_ok?, @real_answer_ok)
+    end
+
     # Lets tests log in with sign_in(users(:angad))
     include Devise::Test::IntegrationHelpers
 

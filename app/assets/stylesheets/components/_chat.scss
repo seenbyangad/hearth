@@ -198,3 +198,22 @@
   font-size: 0.85rem;
   text-align: center;
 }
+
+// Version 6: the safety net's "tell a grown-up" answer
+.chat-bubble-grown-up {
+  border: 2px solid $yellow;
+  background: #FFF6DC;
+}
+
+.chat-grown-up-title {
+  margin-bottom: 4px;
+  font-weight: 900;
+}
+
+// "Bao is an AI. Your grown-up can see your chats." under the message box
+.chat-disclosure {
+  margin: 6px 0 0;
+  color: $muted;
+  font-size: 0.8rem;
+  text-align: center;
+}

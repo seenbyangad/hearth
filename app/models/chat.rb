@@ -1,6 +1,8 @@
 class Chat < ApplicationRecord
   belongs_to :kid # the child having this chat (version 6)
   belongs_to :mentor
+  # (alerts first: they point to messages, so they must be deleted before them)
+  has_many :safety_alerts, dependent: :destroy
   has_many :messages, dependent: :destroy
 
   validates :title, presence: true

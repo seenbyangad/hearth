@@ -7,6 +7,9 @@ class Message < ApplicationRecord
   # The mentor's message starts empty (the typing dots) and fills up while the AI writes it
   validates :content, presence: true, if: -> { role == "user" }
 
+  # A child's phone number or email is hidden before it's ever saved (see app/models/private_info.rb)
+  before_save :hide_private_info, if: -> { role == "user" }
+
   # As soon as a message is saved, add it to the chat page (live, through Action Cable)
   after_create_commit :broadcast_append_to_chat
 
@@ -22,6 +25,10 @@ class Message < ApplicationRecord
   end
 
   private
+
+  def hide_private_info
+    self.content = PrivateInfo.hide(content)
+  end
 
   def broadcast_append_to_chat
     broadcast_append_to chat, target: "messages", partial: "messages/message", locals: { message: self }

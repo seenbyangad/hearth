@@ -2,6 +2,8 @@
 # We only keep what Hearth needs: a first name or nickname, an age and an animal to tap. No email, no photo.
 class Kid < ApplicationRecord
   belongs_to :user # the parent
+  # (alerts first: they point to chats and messages, so they must be deleted before them)
+  has_many :safety_alerts, dependent: :destroy
   has_many :chats, dependent: :destroy
   has_many :memories, dependent: :destroy
   # The friends this child made with ✨ (they wait for the parent's ✅ before the child can talk to them)

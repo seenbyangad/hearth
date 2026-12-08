@@ -1,0 +1,15 @@
+<%# In kid mode: counts the time on Hearth, and shows wiggle breaks (see playtime_controller.js) %>
+<div data-controller="playtime"
+     data-playtime-url-value="<%= playtime_path %>"
+     data-playtime-goodnight-url-value="<%= goodnight_path %>">
+  <div class="wiggle-break" data-playtime-target="overlay" hidden>
+    <div class="wiggle-card">
+      <p class="wiggle-kicker">Wiggle break!</p>
+      <p class="wiggle-move" data-playtime-target="move"></p>
+      <p class="wiggle-countdown" data-playtime-target="countdown">30</p>
+      <button type="button" class="btn btn-primary btn-lg" data-playtime-target="back" data-action="playtime#closeBreak" hidden>
+        I'm back! 🙌
+      </button>
+    </div>
+  </div>
+</div>

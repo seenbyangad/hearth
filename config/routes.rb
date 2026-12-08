@@ -14,6 +14,12 @@ Rails.application.routes.draw do
   end
   # The parent's PIN: new/create = type it to leave kid mode, edit/update = choose it
   resource :pin, only: [:new, :create, :edit, :update]
+  # Every minute in kid mode, the page says "still playing" (for the daily time and wiggle breaks)
+  resource :playtime, only: [:create]
+  # When the time is up or it's bedtime
+  get "goodnight", to: "goodnight#show", as: :goodnight
+  # The parent's family settings (bedtime)
+  patch "parent", to: "parent#update"
   root to: "mentors#index" # the village is the home page (anyone can look around)
 
   resources :mentors, only: [:index, :show, :new, :create, :edit, :update, :destroy] do

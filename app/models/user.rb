@@ -21,6 +21,19 @@ class User < ApplicationRecord
   # Bedtime, like "19:30" to "07:00" (both empty = no bedtime)
   validates :bedtime_from, :bedtime_to, format: { with: /\A([01]\d|2[0-3]):[0-5]\d\z/ }, allow_blank: true
 
+  # true at bedtime: no Hearth until the morning. time is the family's time, like 19:45.
+  # Bedtime usually goes past midnight (19:30 to 07:00), so we check both cases.
+  def bedtime?(time)
+    return false if bedtime_from.blank? || bedtime_to.blank?
+
+    now = time.strftime("%H:%M") # "19:45" (texts like this compare in the right order)
+    if bedtime_from > bedtime_to
+      now >= bedtime_from || now < bedtime_to # over midnight: 19:30 to 07:00
+    else
+      now >= bedtime_from && now < bedtime_to # the same day: 13:00 to 14:00
+    end
+  end
+
   # true when the parent has chosen a PIN
   def pin_set?
     pin_digest.present?

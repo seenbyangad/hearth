@@ -34,7 +34,10 @@
         <div class="parent-kid-face"><%= kid.avatar %></div>
         <div class="flex-grow-1">
           <h3><%= kid.name %> <span class="text-muted">· <%= kid.age %></span></h3>
-          <p class="text-muted mb-0"><%= kid.daily_minutes %> minutes a day · voice <%= kid.voice_on ? "on" : "off" %></p>
+          <p class="text-muted mb-0">
+            Today: <strong><%= kid.minutes_on(@today) %> of <%= kid.daily_minutes %> minutes</strong> · voice <%= kid.voice_on ? "on" : "off" %>
+          </p>
+          <div class="parent-time-bar"><span style="width: <%= [kid.minutes_on(@today) * 100 / kid.daily_minutes, 100].min %>%"></span></div>
         </div>
         <%= link_to edit_kid_path(kid), class: "btn btn-outline-secondary btn-sm" do %>
           <i class="fa-solid fa-gear"></i> Settings
@@ -44,6 +47,16 @@
     <%= link_to new_kid_path, class: "parent-kid-card parent-kid-add" do %>
       <div class="parent-kid-face">＋</div>
       <h3 class="mb-0">Add a child</h3>
+    <% end %>
+  </div>
+
+  <h2 class="parent-section-title">Bedtime</h2>
+  <div class="parent-card">
+    <p class="text-muted">At bedtime, the friends say goodnight and Hearth closes until the morning.</p>
+    <%= form_with model: current_user, url: parent_path, method: :patch, class: "parent-bedtime" do |f| %>
+      <label>From <%= f.time_field :bedtime_from, class: "form-control" %></label>
+      <label>to <%= f.time_field :bedtime_to, class: "form-control" %></label>
+      <%= f.submit "Save bedtime", class: "btn btn-outline-primary" %>
     <% end %>
   </div>
 

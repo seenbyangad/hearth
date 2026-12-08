@@ -5,6 +5,7 @@ class Kid < ApplicationRecord
   # (alerts first: they point to chats and messages, so they must be deleted before them)
   has_many :safety_alerts, dependent: :destroy
   has_many :chats, dependent: :destroy
+  has_many :screen_times, dependent: :destroy
   has_many :memories, dependent: :destroy
   # The friends this child made with ✨ (they wait for the parent's ✅ before the child can talk to them)
   has_many :characters, class_name: "Mentor", dependent: :destroy
@@ -19,6 +20,19 @@ class Kid < ApplicationRecord
   validates :age, inclusion: { in: AGES, message: "must be between 4 and 12" }
   validates :avatar, inclusion: { in: AVATARS }
   validates :daily_minutes, numericality: { only_integer: true, in: 5..180 }
+
+  # How many minutes they used Hearth on a day (today in the family's time zone, see ApplicationController)
+  def minutes_on(day)
+    (screen_times.find_by(day: day)&.seconds.to_i / 60.0).round
+  end
+
+  def minutes_left_on(day)
+    [daily_minutes - minutes_on(day), 0].max
+  end
+
+  def time_is_up_on?(day)
+    minutes_left_on(day).zero?
+  end
 
   # The parent's form has a tick box for each village friend the child CAN talk to.
   # We save the opposite: the ones without a tick (so new village friends are on by default).

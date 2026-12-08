@@ -1,0 +1,30 @@
+<%# Time's up for today, or it's bedtime (see GoodnightController) %>
+<div class="goodnight <%= 'goodnight-night' if @bedtime %>">
+  <div class="goodnight-sky">
+    <span class="goodnight-moon"><%= @bedtime ? "🌙" : "☀️" %></span>
+    <span class="goodnight-star s1">✦</span><span class="goodnight-star s2">✦</span><span class="goodnight-star s3">✦</span>
+  </div>
+
+  <h1><%= @bedtime ? "Goodnight, #{current_kid.name}!" : "That's all for today, #{current_kid.name}!" %></h1>
+  <p class="goodnight-lead">
+    <%= @bedtime ? "It's sleepy time. Your friends are going to bed too." : "Your friends had so much fun. See you tomorrow!" %>
+  </p>
+
+  <div class="goodnight-friends">
+    <% @friends.each_with_index do |friend, index| %>
+      <div class="goodnight-friend" style="animation-delay: <%= index * 0.15 %>s">
+        <%= mentor_avatar(friend, "avatar-lg") %>
+        <span>👋</span>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="goodnight-idea">
+    <p class="goodnight-idea-title">Something fun to do now</p>
+    <p class="goodnight-idea-text"><%= @idea %></p>
+  </div>
+
+  <%= link_to new_pin_path, class: "goodnight-grownups" do %>
+    <i class="fa-solid fa-lock"></i> Grown-ups
+  <% end %>
+</div>

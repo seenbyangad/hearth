@@ -29,6 +29,7 @@
       <%= render "shared/sidebar" %>
       <main class="app-main">
         <%= render "shared/flashes" %>
+        <%= render "shared/playtime" if kid_mode? && controller_name != "goodnight" %>
         <%= yield %>
       </main>
     </div>

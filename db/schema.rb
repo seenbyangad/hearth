@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_150000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -131,6 +131,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_140000) do
     t.index ["message_id"], name: "index_safety_alerts_on_message_id"
   end
 
+  create_table "screen_times", force: :cascade do |t|
+    t.bigint "kid_id", null: false
+    t.date "day", null: false
+    t.integer "seconds", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["kid_id", "day"], name: "index_screen_times_on_kid_id_and_day", unique: true
+    t.index ["kid_id"], name: "index_screen_times_on_kid_id"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "email", default: "", null: false
     t.string "encrypted_password", default: "", null: false
@@ -160,4 +170,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_140000) do
   add_foreign_key "safety_alerts", "chats"
   add_foreign_key "safety_alerts", "kids"
   add_foreign_key "safety_alerts", "messages"
+  add_foreign_key "screen_times", "kids"
 end

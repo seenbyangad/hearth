@@ -14,8 +14,11 @@ class ApplicationController < ActionController::Base
   # Children can't open "My account" (the parent's email and password)
   before_action :keep_kids_out_of_account_settings, if: :devise_controller?
 
-  # Lets the views use current_kid, kid_mode? and parent_mode? too
-  helper_method :current_kid, :kid_mode?, :parent_mode?
+  # When the daily time is used up, or it's bedtime, children go to the "Goodnight" page
+  before_action :send_to_goodnight_when_time_is_up
+
+  # Lets the views use current_kid, kid_mode?, parent_mode? and family_time too
+  helper_method :current_kid, :kid_mode?, :parent_mode?, :family_time
 
   # Version 6, Hearth for Kids. A family shares one account, and the app is always in one of two modes:
   # - kid mode: a child tapped their face on "Who's playing?". They see the village and their own chats.
@@ -37,7 +40,23 @@ class ApplicationController < ActionController::Base
     user_signed_in? && !kid_mode? && session[:parent_mode] == true
   end
 
+  # The time where the family lives. The browser tells us its time zone in a cookie (see application.js),
+  # so bedtime and "today" are right for them, not for our server.
+  def family_time
+    zone = ActiveSupport::TimeZone[cookies[:time_zone].to_s] || Time.zone
+    Time.current.in_time_zone(zone)
+  end
+
   private
+
+  def send_to_goodnight_when_time_is_up
+    return unless kid_mode?
+    return if devise_controller? || ["pins", "goodnight", "playtimes"].include?(controller_name)
+
+    if current_kid.time_is_up_on?(family_time.to_date) || current_user.bedtime?(family_time)
+      redirect_to goodnight_path, status: :see_other
+    end
+  end
 
   # Kid mode starts when a child taps their face (see KidsController#play)
   def start_kid_mode(kid)

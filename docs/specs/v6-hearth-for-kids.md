@@ -1,12 +1,12 @@
 # Version 6: Hearth for Kids
 
-Status: built on `hearth-for-kids` (parts 1 to 7, and the live call bonus), waiting for Angad's review.
+Status: built on `hearth-for-kids` (parts 1 to 7, the live call and colouring pages bonuses, and a QA pass), waiting for Angad's review.
 The microphone and the live call still need a test with a real microphone (the browser I test with has none).
 Branch: `hearth-for-kids` (starts from master, after version 5 and the Heroku deploy were merged)
 
 ## What was built (8 December)
 
-Everything in parts 1 to 7 below, plus the ⚡ live call, in 11 commits, each with its own tests (192 tests in total). Changes from the plan, and why:
+Everything in parts 1 to 7 below, plus the ⚡ live call and 🖍️ colouring pages, in 15 commits, each with its own tests (211 tests in total). Changes from the plan, and why:
 
 - **The Guardian (new).** OpenAI's free moderation was the plan for checking what children say. I tested it on 11 kid-style messages:
   it flags "the wolf ate grandma in the story" and "I shoot the zombie with my laser" as violence, but it **missed**
@@ -28,6 +28,25 @@ Everything in parts 1 to 7 below, plus the ⚡ live call, in 11 commits, each wi
   straight to `gpt-realtime-mini` (WebRTC, with a key that works for one minute). Every line of the call is written down
   and read by the Guardian and the answer check as it happens: if something is wrong, the call ends, the child gets the
   "tell a grown-up" card and the parent an alert. Every line is saved, so parents can read the call like a chat.
+  If the Guardian can't be reached, the call ends (it fails closed).
+- **🖍️ Colouring pages (bonus)**: a ready book's 4 pictures drawn again as thick black outlines, with a Print button
+  (one page per sheet). About 2 cents a book.
+- **The 5 books a day and the daily summary use the family's day** (their time zone), like playtime and bedtime.
+
+### QA pass (8 December)
+
+I tested the whole thing like a curious 8 year old and a busy parent would, and fixed what I found:
+
+| Found | Fixed |
+|---|---|
+| In kid mode, opening the log in or sign up page gave parent mode without the PIN | Only a real log in (or a new account) starts parent mode |
+| A friend the parent turned off still worked from an old chat | Chats, calls, books and the microphone only use allowed friends |
+| Editing an approved friend skipped the parent's ✅ | Any change needs approval again |
+| The microphone kept recording after leaving the page | It stops when the page closes |
+| Playtime counted twice with two tabs, or not at all after a reload | One count per 10 seconds, saved across reloads |
+| The book reader could turn two pages at once | Fixed |
+| Quick replies, "Bao will remember" notes, ✨ new friends and book picture descriptions weren't checked | All go through the answer check now |
+| The 5 books a day used the server's day | They use the family's day |
 
 Measured costs (8 December, `gpt-5.4-mini` at $0.75 in / $4.50 out per million tokens):
 
@@ -243,6 +262,10 @@ This is a demo for Le Wagon, with made-up families. Before real children used it
 - **OpenAI zero data retention** for under-13s, which OpenAI asks for. Our Le Wagon key probably doesn't have it.
 - A proper legal check (SB 243 in California, the EU AI Act, the UK Children's Code), crisis helplines per country, and a real child-safety review.
 - In the demo, only made-up children's names and test accounts.
+- **Live calls are checked line by line, by the browser's own transcript.** The child's browser sends each line to Rails
+  to be checked; a changed browser could skip that. And the friend's voice is heard while its words are being checked
+  (a second or so), so a bad line can be partly heard before the call ends. That's why live calls are off by default and
+  only for 10 to 12 year olds. For a real launch, the call should go through our server (OpenAI's server-side controls).
 
 ## Sources
 - Character.AI stopping under-18 open chat (announced 29 October 2025, from 25 November 2025): TechCrunch, Fortune.

@@ -31,6 +31,11 @@ Rails.application.routes.draw do
 
   resources :chats, only: [:index, :show, :destroy] do
     resources :messages, only: [:create]
+    # The big microphone button: a recording in, the words out
+    resources :transcriptions, only: [:create]
+    member do
+      get :call # the call screen: talk out loud, no reading needed
+    end
   end
 
   # "Forget" button on a mentor's page

@@ -217,3 +217,25 @@
   font-size: 0.8rem;
   text-align: center;
 }
+
+// Version 6: the 🔊 button next to a friend's answer
+.chat-speaker {
+  align-self: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: $pink;
+  color: $plum;
+
+  &:hover { background: darken($pink, 5%); }
+
+  // While the answer plays, the button gently pulses
+  &.is-playing { animation: speaker-pulse 1s ease-in-out infinite; }
+}
+
+@keyframes speaker-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+}

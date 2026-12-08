@@ -55,6 +55,14 @@ export default class extends Controller {
     this.formTarget.requestSubmit(this.submitTarget)
   }
 
+  // The big microphone button heard the child (see recorder_controller.js): send it like a typed message
+  sendHeard(event) {
+    if (this.submitTarget.disabled) return // the last message is still sending
+
+    this.inputTarget.value = event.detail.text
+    this.formTarget.requestSubmit(this.submitTarget)
+  }
+
   // Runs the moment the message is sent: empty the box straight away
   // (Turbo has already copied the text to send it, so this doesn't lose the message)
   // and follow the conversation again, so the user sees the mentor's reply.

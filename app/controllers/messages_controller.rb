@@ -17,6 +17,9 @@ class MessagesController < ApplicationController
       # The friend's answer goes through Hearth's safety net (see docs/specs/v6-hearth-for-kids.md, part 3)
       answer_safely
 
+      # In the background: the answer is read aloud in the friend's voice (see app/jobs/read_aloud_job.rb)
+      ReadAloudJob.perform_later(@reply) if @reply&.content.present? && current_kid.voice_on
+
       # In the background: 3 quick reply buttons for the child's next message (see app/jobs/quick_replies_job.rb)
       QuickRepliesJob.perform_later(@reply) if @reply_worked && @reply.safety.nil?
 

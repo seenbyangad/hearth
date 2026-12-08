@@ -1,5 +1,6 @@
 <%# One chat bubble. Used on the chat page and by the live updates (see app/models/message.rb). %>
 <%# dom_id gives each bubble an id like "message_42", so the live updates know which bubble to change. %>
+<% autoplay = local_assigns.fetch(:autoplay, false) %>
 <% if message.role == "user" %>
   <div class="chat-row chat-row-user" id="<%= dom_id(message) %>">
     <div class="chat-bubble chat-bubble-user"><%= format_message(message.content) %></div>
@@ -8,7 +9,7 @@
   <div class="chat-row chat-row-mentor" id="<%= dom_id(message) %>">
     <%= mentor_avatar(message.chat.mentor, "avatar-sm") %>
     <% if message.content.blank? %>
-      <%# The mentor hasn't written anything yet: show three bouncing dots %>
+      <%# The friend hasn't answered yet: show three bouncing dots %>
       <div class="chat-bubble chat-bubble-mentor chat-typing">
         <span></span><span></span><span></span>
       </div>
@@ -19,6 +20,17 @@
     <% else %>
       <%# format_message shows **bold** and *italics* (see app/helpers/application_helper.rb) %>
       <div class="chat-bubble chat-bubble-mentor"><%= format_message(message.content) %></div>
+    <% end %>
+
+    <%# 🔊 Hear it (again). When it arrives live, it plays by itself (see speaker_controller.js) %>
+    <% if message.audio.attached? %>
+      <button type="button" class="chat-speaker" title="Hear it again"
+              data-controller="speaker"
+              data-speaker-src-value="<%= rails_blob_path(message.audio, only_path: true) %>"
+              data-speaker-autoplay-value="<%= autoplay %>"
+              data-action="speaker#play">
+        <i class="fa-solid fa-volume-high"></i>
+      </button>
     <% end %>
   </div>
 <% end %>

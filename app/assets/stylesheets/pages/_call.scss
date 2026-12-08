@@ -1,0 +1,126 @@
+// Version 6: the call screen and the big microphone button
+
+.call-page {
+  max-width: 640px;
+  margin: 0 auto;
+  height: calc(100vh - 64px);
+  height: calc(100dvh - 64px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.call-top { align-self: flex-start; }
+
+// The friend's big face, with rings that ripple out while they talk
+.call-friend {
+  position: relative;
+  margin-top: 12px;
+
+  .avatar-call {
+    position: relative;
+    z-index: 1;
+    width: 220px;
+    height: 220px;
+    font-size: 6rem;
+    transition: transform 0.3s;
+  }
+
+  // Breathing gently, all the time (it feels alive)
+  animation: call-breathe 4s ease-in-out infinite;
+
+  &.is-talking .avatar-call { transform: scale(1.04); }
+  &.is-talking .call-ring { animation: call-ripple 1.6s ease-out infinite; }
+  &.is-talking .call-ring-2 { animation-delay: 0.8s; }
+}
+
+.call-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: $pink;
+  opacity: 0;
+}
+
+@keyframes call-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.03); }
+}
+
+@keyframes call-ripple {
+  0% { transform: scale(1); opacity: 0.8; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+
+.call-name {
+  margin: 16px 0 8px;
+  font-size: 2.2rem;
+  font-weight: 900;
+}
+
+// Subtitles: only the friend's newest answer shows, in big letters
+.call-subtitles {
+  flex: 1;
+  width: 100%;
+  overflow-y: auto;
+
+  .chat-row { display: none; }
+  .avatar-sm { display: none; }
+  .chat-bubble { font-size: 1.15rem; }
+
+  // The greeting shows until the first answer arrives
+  .call-greeting { display: flex; justify-content: center; }
+  &:has(.chat-messages-list .chat-row-mentor) .call-greeting { display: none; }
+
+  .chat-messages-list .chat-row-mentor:last-child { display: flex; justify-content: center; }
+}
+
+.call-page .quick-replies { justify-content: center; }
+
+// The big microphone button (also on the chat page, smaller)
+.mic-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 50px;
+  background: $plum;
+  color: white;
+  font-weight: 800;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none; // holding the button doesn't scroll the page
+  transition: transform 0.15s, background 0.15s;
+
+  &:hover { transform: scale(1.03); }
+
+  &.is-listening {
+    background: $red;
+    animation: speaker-pulse 1s ease-in-out infinite;
+  }
+
+  &.is-thinking { background: $muted; }
+}
+
+.mic-button-big {
+  flex-direction: column;
+  justify-content: center;
+  width: 170px;
+  height: 170px;
+  margin: 12px 0 4px;
+  border-radius: 50%;
+  font-size: 1rem;
+  box-shadow: 0 10px 0 darken($plum, 10%);
+
+  i { font-size: 3.2rem; }
+  .mic-label { padding: 0 14px; line-height: 1.1; }
+}
+
+// On the chat page: the microphone sits just above the message box
+.chat-mic-row {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 8px;
+}

@@ -2,6 +2,9 @@ class Message < ApplicationRecord
   # touch: true updates the chat's updated_at, so the newest chat goes to the top of the sidebar
   belongs_to :chat, touch: true
 
+  # Version 6: the friend's answer, read aloud in their voice (see app/jobs/read_aloud_job.rb)
+  has_one_attached :audio
+
   # "user" = written by the person, "assistant" = written by the mentor (the AI)
   validates :role, inclusion: { in: ["user", "assistant"] }
   # The mentor's message starts empty (the typing dots) and fills up while the AI writes it
@@ -13,9 +16,9 @@ class Message < ApplicationRecord
   # As soon as a message is saved, add it to the chat page (live, through Action Cable)
   after_create_commit :broadcast_append_to_chat
 
-  # Redraws this bubble on the chat page. Called for every new piece of the mentor's reply.
-  def broadcast_update
-    broadcast_replace_to chat, partial: "messages/message", locals: { message: self }
+  # Redraws this bubble on the chat page (autoplay: true plays its audio straight away)
+  def broadcast_update(autoplay: false)
+    broadcast_replace_to chat, partial: "messages/message", locals: { message: self, autoplay: autoplay }
   end
 
   # Shows this reply's quick reply buttons above the message box, live

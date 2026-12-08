@@ -2,7 +2,7 @@
 <%= turbo_stream_from @chat %>
 
 <div class="chat-page" data-controller="chat">
-  <%# Top of the chat: who I'm talking to (click to see their profile), and a trash button on the right %>
+  <%# Top of the chat: who I'm talking to (click to see their profile), and a Call button on the right %>
   <div class="chat-header">
     <%= link_to mentor_path(@chat.mentor), class: "chat-header-mentor" do %>
       <%= mentor_avatar(@chat.mentor, "avatar-md") %>
@@ -10,6 +10,10 @@
         <h1 class="chat-mentor-name"><%= @chat.mentor.name %></h1>
         <p class="chat-mentor-tagline"><%= @chat.mentor.tagline %></p>
       </div>
+    <% end %>
+    <%# The call screen: talk out loud, no reading needed %>
+    <%= link_to call_chat_path(@chat), class: "btn btn-primary chat-call-button" do %>
+      <i class="fa-solid fa-phone"></i> Call
     <% end %>
   </div>
 
@@ -33,6 +37,7 @@
   </div>
 
   <%= render "messages/quick_replies", replies: @chat.quick_replies %>
+  <div class="chat-mic-row"><%= render "messages/mic", chat: @chat %></div>
   <%= render "messages/form", chat: @chat, message: @message %>
   <%# Honest with the child: it's an AI, and their grown-up can see the chat %>
   <p class="chat-disclosure">🤖 <%= @chat.mentor.name %> is an AI, a computer friend. Your grown-up can see your chats.</p>

@@ -8,6 +8,8 @@ puts "Creating mentors..."
 mentors = [
   {
     name: "Bao",
+    voice: "sage",
+    voice_style: "Speak slowly, softly and warmly, like a calm, cosy friend comforting a small child. Gentle pauses.",
     specialty: "Big feelings",
     tagline: "Big feelings are okay. Let's breathe together.",
     avatar: "bao.svg",
@@ -22,6 +24,8 @@ mentors = [
   },
   {
     name: "Pepper",
+    voice: "coral",
+    voice_style: "Speak with bubbly, bouncy, happy energy, like a cheerful chef on a children's TV show.",
     specialty: "Kitchen helper",
     tagline: "Let's make something yummy (with a grown-up!)",
     avatar: "pepper.svg",
@@ -35,6 +39,8 @@ mentors = [
   },
   {
     name: "Auntie Marigold",
+    voice: "ballad",
+    voice_style: "Speak warmly like a kind, wise auntie, with a gentle smile in your voice.",
     specialty: "Pocket money",
     tagline: "Every coin has a job!",
     avatar: "marigold.svg",
@@ -48,6 +54,8 @@ mentors = [
   },
   {
     name: "Juno",
+    voice: "shimmer",
+    voice_style: "Speak very slowly, softly and dreamily, like reading a bedtime story to a sleepy child.",
     specialty: "Bedtime stories",
     tagline: "Snuggle in, it's story time.",
     avatar: "juno.svg",
@@ -62,6 +70,8 @@ mentors = [
   },
   {
     name: "Wren",
+    voice: "fable",
+    voice_style: "Speak with bright, curious enthusiasm, like a friendly explorer who loves puzzles.",
     specialty: "Homework buddy",
     tagline: "I won't tell you the answer... but I'll help you find it!",
     avatar: "wren.svg",
@@ -91,7 +101,7 @@ puts "Done! There are now #{Mentor.count} mentors."
 # log in with demo@hearth.test / password123, parent PIN 1234
 if Rails.env.development?
   demo = User.find_or_initialize_by(email: "demo@hearth.test")
-  demo.update!(first_name: "Sam", password: "password123", pin: "1234")
+  demo.update!(first_name: "Sam", password: "password123", pin: "1234") if demo.new_record?
   demo.kids.find_or_create_by!(name: "Mia") { |kid| kid.assign_attributes(age: 6, avatar: "🦊") }
   demo.kids.find_or_create_by!(name: "Leo") { |kid| kid.assign_attributes(age: 10, avatar: "🦖") }
   puts "Demo family: demo@hearth.test / password123, PIN 1234 (Mia, 6 and Leo, 10)"

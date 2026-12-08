@@ -1,0 +1,8 @@
+<%# The big microphone button: hold to talk, let go to send (see recorder_controller.js) %>
+<button type="button" class="mic-button <%= local_assigns[:size] %>"
+        data-controller="recorder"
+        data-recorder-url-value="<%= chat_transcriptions_path(chat) %>"
+        data-action="pointerdown->recorder#start pointerup->recorder#stop pointerleave->recorder#stop recorder:heard->chat#sendHeard contextmenu->recorder#ignore">
+  <i class="fa-solid fa-microphone"></i>
+  <span class="mic-label" data-recorder-target="label">Hold to talk</span>
+</button>

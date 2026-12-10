@@ -128,7 +128,7 @@ class WriteCharacterTest < ActionDispatch::IntegrationTest
 
     assert_includes response.body, 'value="coral"'
     assert_includes response.body, "Meet your new friend!"
-    assert_includes response.body, 'data-action="pointerdown->recorder#start' # the microphone
+    assert_includes response.body, 'data-action="click->recorder#toggle' # the microphone
     assert_includes response.body, "recorder:heard->idea#heard"
   end
 

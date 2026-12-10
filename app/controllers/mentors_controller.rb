@@ -100,13 +100,10 @@ class MentorsController < ApplicationController
     if @mentor.update(character_params)
       # What changed (read it now: the next save would forget it)
       new_look = @mentor.saved_change_to_appearance?
-      new_hello = @mentor.saved_change_to_greeting? || @mentor.saved_change_to_voice?
       changed = @mentor.saved_changes.except("updated_at", "system_prompt").any?
 
       # A changed friend needs the grown-up's ✅ again (so the parent always approved what the friend is now)
       @mentor.update(approved_at: nil) if changed && @mentor.approved?
-      # A new hello needs to be recorded again (see ChatsController#call)
-      @mentor.greeting_audio.purge if new_hello && @mentor.greeting_audio.attached?
       # A new look needs a new picture
       @mentor.draw_picture if new_look
       redirect_to mentor_path(@mentor), notice: "#{@mentor.name} is updated."

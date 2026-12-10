@@ -41,17 +41,10 @@ Rails.application.routes.draw do
 
   resources :chats, only: [:index, :show, :destroy] do
     resources :messages, only: [:create]
-    # The big microphone button: a recording in, the words out
+    # The 🎤 button: a recording in, the words out
     resources :transcriptions, only: [:create]
     # "📖 Make a book" from this chat
     resources :books, only: [:create]
-    # ⚡ Live call (bonus): a short-lived key for the browser, and the call's words for the safety net
-    resource :live_call, only: [:create] do
-      post :line
-    end
-    member do
-      get :call # the call screen: talk out loud, no reading needed
-    end
   end
 
   # The microphone outside a chat (saying the idea for a new friend)

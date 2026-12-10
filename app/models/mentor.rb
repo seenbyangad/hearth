@@ -9,8 +9,6 @@ class Mentor < ApplicationRecord
   has_many :books, dependent: :destroy
   # A character's picture, drawn by Hearth (see app/jobs/draw_character_job.rb)
   has_one_attached :photo
-  # Their first message, read aloud, for the call screen (made the first time someone calls them)
-  has_one_attached :greeting_audio
 
   MAX_CHARACTERS = 10
 

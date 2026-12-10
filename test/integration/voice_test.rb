@@ -1,7 +1,7 @@
 require "test_helper"
 require "turbo/broadcastable/test_helper"
 
-# Version 6, "Talk out loud": the microphone, answers read aloud, and the call screen
+# Version 6, "Talk out loud": the 🎤 button, and "🔊 Listen" on every answer
 class VoiceTest < ActionDispatch::IntegrationTest
   include ActiveJob::TestHelper
   include Turbo::Broadcastable::TestHelper
@@ -11,36 +11,34 @@ class VoiceTest < ActionDispatch::IntegrationTest
     ->(_text, mentor:, path:) { File.binwrite(path, "ID3 pretend mp3") && path }
   end
 
-  test "after an answer, a background job reads it aloud (only when voice is on)" do
+  test "every answer is recorded for its Listen button; it talks back by itself only when the child talked" do
     sign_in_as_kid kids(:leo)
 
     with_fake_method(RubyLLM, :chat, ->(**) { FakeLLMChat.new("Roar!") }) do
-      assert_enqueued_with(job: ReadAloudJob) do
-        post chat_messages_path(chats(:leo_bao)), params: { message: { content: "hi" } }, as: :turbo_stream
+      # Typed: the answer waits for the Listen button
+      assert_enqueued_with(job: ReadAloudJob, args: ->(args) { args.last[:talk_back] == false }) do
+        post chat_messages_path(chats(:leo_bao)), params: { message: { content: "hi" }, spoken: "" }, as: :turbo_stream
       end
-    end
-
-    kids(:leo).update!(voice_on: false)
-    with_fake_method(RubyLLM, :chat, ->(**) { FakeLLMChat.new("Roar!") }) do
-      assert_no_enqueued_jobs(only: ReadAloudJob) do
-        post chat_messages_path(chats(:leo_bao)), params: { message: { content: "hi" } }, as: :turbo_stream
+      # Said with the 🎤: the friend talks back
+      assert_enqueued_with(job: ReadAloudJob, args: ->(args) { args.last[:talk_back] == true }) do
+        post chat_messages_path(chats(:leo_bao)), params: { message: { content: "hi" }, spoken: "1" }, as: :turbo_stream
       end
     end
   end
 
-  test "ReadAloudJob saves the mp3 and shows a 🔊 button that plays by itself" do
+  test "ReadAloudJob saves the mp3 and shows a Listen button (that plays by itself to talk back)" do
     reply = messages(:bao_reply)
 
-    with_fake_method(Voice, :speak, fake_speak) do
-      assert_turbo_stream_broadcasts reply.chat, count: 1 do
-        ReadAloudJob.perform_now(reply)
+    broadcasts = capture_turbo_stream_broadcasts(reply.chat) do
+      with_fake_method(Voice, :speak, fake_speak) do
+        ReadAloudJob.perform_now(reply, talk_back: true)
       end
     end
 
     assert reply.audio.attached?
     assert_equal "audio/mpeg", reply.audio.content_type
-    broadcast = capture_turbo_stream_broadcasts(reply.chat) { reply.broadcast_update(autoplay: true) }.first
-    assert_includes broadcast.to_html, 'data-speaker-autoplay-value="true"'
+    assert_includes broadcasts.first.to_html, "Listen"
+    assert_includes broadcasts.first.to_html, 'data-speaker-autoplay-value="true"'
   end
 
   test "if reading aloud fails, nothing breaks" do
@@ -88,35 +86,14 @@ class VoiceTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
-  test "the chat page has the microphone, and no other buttons to work out" do
+  test "the 🎤 button sits in the message box, and there are no other buttons to work out" do
     sign_in_as_kid kids(:leo)
 
     get chat_path(chats(:leo_bao))
 
-    assert_select ".mic-button[data-controller='recorder']"
-    assert_select "a[href='#{call_chat_path(chats(:leo_bao))}']", count: 0
+    assert_select "#message_form .mic-button[data-controller='recorder']", text: /Talk/
+    assert_select "#message_form input[name='spoken']"
     assert_select ".chat-header form", count: 0
-  end
-
-  test "the call screen: a big friend, a big microphone, and the friend's hello is recorded once" do
-    sign_in_as_kid kids(:leo)
-    bao = mentors(:bao)
-    bao.update!(greeting: "*waves* Hi friend!")
-
-    with_fake_method(Voice, :speak, fake_speak) do
-      get call_chat_path(chats(:leo_bao))
-    end
-
-    assert_response :success
-    assert_select ".call-name", text: "Bao"
-    assert_select ".mic-button.mic-button-big"
-    assert bao.reload.greeting_audio.attached?
-
-    # The second call doesn't record it again
-    with_fake_method(Voice, :speak, ->(*_args, **_options) { raise "should not record again" }) do
-      get call_chat_path(chats(:leo_bao))
-    end
-    assert_response :success
   end
 
   test "little children (4 to 6) get the same chat as everyone" do

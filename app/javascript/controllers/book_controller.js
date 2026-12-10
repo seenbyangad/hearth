@@ -47,7 +47,6 @@ export default class extends Controller {
 
     this.audio = new Audio(src)
     this.readButtonTarget.textContent = "⏸ Stop"
-    window.dispatchEvent(new CustomEvent("friend:talking"))
 
     this.audio.addEventListener("ended", () => {
       this.audio = null
@@ -67,6 +66,5 @@ export default class extends Controller {
     if (this.audio) this.audio.pause()
     this.audio = null
     if (this.hasReadButtonTarget) this.readButtonTarget.textContent = "🔊 Read it to me"
-    window.dispatchEvent(new CustomEvent("friend:quiet"))
   }
 }

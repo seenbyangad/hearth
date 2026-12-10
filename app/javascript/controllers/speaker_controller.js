@@ -1,8 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
-// The 🔊 button next to a friend's answer (version 6, "Talk out loud").
-// Plays the answer in the friend's voice. A new answer that arrives live plays by itself (autoplay).
-// It also tells the page when a friend starts and stops talking (the call screen animates the friend's face).
+// The "🔊 Listen" button next to a friend's answer (version 6, "Talk out loud").
+// Plays the answer in the friend's voice. When the child talked with the 🎤, the answer plays by itself (autoplay).
 //
 // Only one answer plays at a time, so we keep the one that's playing in a variable shared by every button.
 let playing = null
@@ -20,14 +19,8 @@ export default class extends Controller {
     const audio = new Audio(this.srcValue)
     playing = audio
 
-    audio.addEventListener("play", () => {
-      this.element.classList.add("is-playing")
-      window.dispatchEvent(new CustomEvent("friend:talking"))
-    })
-    const stopped = () => {
-      this.element.classList.remove("is-playing")
-      window.dispatchEvent(new CustomEvent("friend:quiet"))
-    }
+    audio.addEventListener("play", () => this.element.classList.add("is-playing"))
+    const stopped = () => this.element.classList.remove("is-playing")
     audio.addEventListener("ended", stopped)
     audio.addEventListener("pause", stopped)
 

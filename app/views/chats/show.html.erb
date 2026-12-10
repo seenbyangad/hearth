@@ -33,7 +33,6 @@
   </div>
 
   <%= render "messages/quick_replies", replies: @chat.quick_replies %>
-  <div class="chat-mic-row"><%= render "messages/mic", chat: @chat %></div>
   <%= render "messages/form", chat: @chat, message: @message %>
   <%# Honest with the child: it's an AI, and their grown-up can see the chat %>
   <p class="chat-disclosure">🤖 <%= @chat.mentor.name %> is an AI, a computer friend. Your grown-up can see your chats.</p>

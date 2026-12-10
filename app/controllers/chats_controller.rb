@@ -14,15 +14,6 @@ class ChatsController < ApplicationController
     @message = Message.new
   end
 
-  # The call screen: talk out loud with a big microphone (version 6)
-  def call
-    @chat = current_kid.friend_chats.find(params[:id])
-    @message = Message.new
-
-    # The friend says hi out loud. Their hello is recorded the first time anyone calls them (about 1.5 seconds).
-    say_hello(@chat.mentor) if current_kid.voice_on
-  end
-
   # "Talk to Bao": open my chat with Bao, or start it the first time
   def create
     # You can only talk to your friends: the village (minus the ones your grown-up turned off)
@@ -42,7 +33,7 @@ class ChatsController < ApplicationController
       end
     end
 
-    # The same chat for every age: type, or hold the microphone and talk (answers are read aloud)
+    # The same chat for every age: type, or tap 🎤 and talk
     redirect_to chat_path(@chat)
   end
 
@@ -55,17 +46,4 @@ class ChatsController < ApplicationController
     redirect_to parent_path, notice: "Your chat with #{@chat.mentor.name} was deleted.", status: :see_other
   end
 
-  private
-
-  def say_hello(mentor)
-    return if mentor.greeting.blank? || mentor.greeting_audio.attached?
-
-    Tempfile.create(["hello", ".mp3"]) do |file|
-      Voice.speak(mentor.greeting, mentor: mentor, path: file.path)
-      mentor.greeting_audio.attach(io: File.open(file.path), filename: "hello-#{mentor.id}.mp3",
-                                   content_type: "audio/mpeg")
-    end
-  rescue StandardError => e
-    Rails.logger.error("Hello audio error: #{e.class} - #{e.message}") # the call still works, just without the hello
-  end
 end

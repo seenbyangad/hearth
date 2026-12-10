@@ -1,7 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-// The big microphone button (version 6, "Talk out loud").
-// Hold it and talk, let go to send. (Tapping it once also works: tap to start, tap again to send.)
+// The 🎤 button (version 6, "Talk out loud"): tap it and talk, tap it again when you're done.
 // The recording goes to TranscriptionsController, which sends back the words.
 // Then we tell the chat controller "the child said this" (the "heard" event), and it sends it like a typed message.
 export default class extends Controller {
@@ -23,16 +22,21 @@ export default class extends Controller {
     this.recording = false
   }
 
-  // Finger or mouse down: start listening
-  async start(event) {
-    event.preventDefault()
+  // One tap starts listening, the next tap sends
+  toggle() {
     if (this.busy) return
-    if (this.recording) return this.stop() // second tap: send
+    if (this.recording) {
+      this.stop()
+    } else {
+      this.start()
+    }
+  }
 
+  async start() {
     try {
       this.stream = await navigator.mediaDevices.getUserMedia({ audio: true })
     } catch {
-      this.show("idle", "🎤 I need the microphone! Ask a grown-up to allow it.")
+      this.show("idle", "Mic is off") // the browser said no: a grown-up can allow it
       return
     }
 
@@ -42,18 +46,10 @@ export default class extends Controller {
     this.recorder.addEventListener("stop", () => this.send())
     this.recorder.start()
     this.recording = true
-    this.startedAt = Date.now()
-    this.show("listening", "Listening... let go to send")
+    this.show("listening", "Done")
   }
 
-  // Finger or mouse up: stop and send (a very short press means "tap", so we keep listening)
   stop() {
-    if (!this.recording) return
-    if (Date.now() - this.startedAt < 400) {
-      this.show("listening", "Listening... tap again to send")
-      return
-    }
-
     this.recording = false
     this.recorder.stop()
     this.stream.getTracks().forEach((track) => track.stop()) // the browser's "recording" light goes off
@@ -63,7 +59,7 @@ export default class extends Controller {
     if (this.cancelled) return
 
     this.busy = true
-    this.show("thinking", "Thinking...")
+    this.show("thinking", "...")
 
     const blob = new Blob(this.chunks, { type: this.recorder.mimeType })
     const form = new FormData()
@@ -79,19 +75,14 @@ export default class extends Controller {
 
       if (data.text) {
         this.dispatch("heard", { detail: { text: data.text } })
-        this.show("idle", "Hold to talk")
+        this.show("idle", "Talk")
       } else {
-        this.show("idle", data.error || "I didn't catch that. Try again!")
+        this.show("idle", "Try again")
       }
     } catch {
-      this.show("idle", "I didn't catch that. Try again!")
+      this.show("idle", "Try again")
     }
     this.busy = false
-  }
-
-  // A long press on a phone opens a menu: not on our button
-  ignore(event) {
-    event.preventDefault()
   }
 
   // Changes the button's colour (with a CSS class) and its words

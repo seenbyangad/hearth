@@ -218,16 +218,17 @@
   text-align: center;
 }
 
-// Version 6: the 🔊 button next to a friend's answer
+// Version 6: the "🔊 Listen" button next to a friend's answer
 .chat-speaker {
   align-self: center;
   flex-shrink: 0;
-  width: 36px;
-  height: 36px;
+  padding: 6px 12px;
   border: none;
-  border-radius: 50%;
+  border-radius: 50px;
   background: $pink;
   color: $plum;
+  font-size: 0.85rem;
+  font-weight: 800;
 
   &:hover { background: darken($pink, 5%); }
 
@@ -240,7 +241,6 @@
   50% { transform: scale(1.15); }
 }
 
-// Version 6: the buttons at the top of a chat (📖 Make a book and 📞 Call)
 // "📖 Shall we turn our chat into a picture book?" inside a friend's answer
 .book-offer {
   margin-top: 12px;
@@ -263,10 +263,28 @@
   &:hover { background: $yellow; }
 }
 
-.call-top {
-  display: flex;
-  justify-content: space-between;
-  width: 100%;
+// The 🎤 button inside the message box: tap, talk, tap "Done"
+.mic-button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 50px;
+  background: $pink;
+  color: $plum;
+  font-weight: 800;
+  transition: background 0.15s;
 
-  form { margin: 0; }
+  &:hover { background: darken($pink, 5%); }
+
+  // Listening: red and gently pulsing, "Done" to send
+  &.is-listening {
+    background: $red;
+    color: white;
+    animation: speaker-pulse 1s ease-in-out infinite;
+  }
+
+  &.is-thinking { background: $muted; color: white; }
 }

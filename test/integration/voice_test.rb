@@ -88,13 +88,14 @@ class VoiceTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
-  test "the chat page has the microphone and a Call button" do
+  test "the chat page has the microphone, and no other buttons to work out" do
     sign_in_as_kid kids(:leo)
 
     get chat_path(chats(:leo_bao))
 
     assert_select ".mic-button[data-controller='recorder']"
-    assert_select "a[href='#{call_chat_path(chats(:leo_bao))}']", text: /Call/
+    assert_select "a[href='#{call_chat_path(chats(:leo_bao))}']", count: 0
+    assert_select ".chat-header form", count: 0
   end
 
   test "the call screen: a big friend, a big microphone, and the friend's hello is recorded once" do
@@ -118,13 +119,11 @@ class VoiceTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  test "little children (4 to 6) go straight to the call screen" do
+  test "little children (4 to 6) get the same chat as everyone" do
     sign_in_as_kid kids(:mia)
 
-    with_fake_method(Voice, :speak, fake_speak) do
-      post mentor_chats_path(mentors(:pepper))
-    end
+    post mentor_chats_path(mentors(:pepper))
 
-    assert_redirected_to call_chat_path(Chat.find_by(kid: kids(:mia), mentor: mentors(:pepper)))
+    assert_redirected_to chat_path(Chat.find_by(kid: kids(:mia), mentor: mentors(:pepper)))
   end
 end

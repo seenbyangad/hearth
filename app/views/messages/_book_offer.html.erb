@@ -1,0 +1,8 @@
+<%# Inside a friend's answer: "Shall we turn our chat into a picture book?" with one big button (see BooksController) %>
+<div class="book-offer">
+  <p class="book-offer-text">
+    📖 <strong>Shall we turn our chat into a picture book?</strong>
+    I'll write the story, draw the pictures and read it to you!
+  </p>
+  <%= button_to "Yes, make our book!", chat_books_path(message.chat), class: "btn btn-book" %>
+</div>

@@ -19,12 +19,10 @@
   <%# The featured mentor (Bao): a big pink card %>
   <% if @featured_mentor %>
     <div class="featured-card">
-      <%= link_to mentor_path(@featured_mentor) do %>
-        <%= mentor_avatar(@featured_mentor, "avatar-xl") %>
-      <% end %>
+      <%= mentor_avatar(@featured_mentor, "avatar-xl") %>
       <div>
         <p class="featured-question">Big feelings?</p>
-        <h2 class="featured-name"><%= link_to @featured_mentor.name, mentor_path(@featured_mentor) %></h2>
+        <h2 class="featured-name"><%= @featured_mentor.name %></h2>
         <p class="mentor-specialty"><%= @featured_mentor.specialty %></p>
         <p class="mentor-tagline">“<%= @featured_mentor.tagline %>”</p>
         <% if kid_mode? %>
@@ -41,14 +39,7 @@
   <%# All the other mentors: one card each %>
   <div class="mentor-grid">
     <% @mentors.each do |mentor| %>
-      <%= link_to mentor_path(mentor), class: "mentor-card" do %>
-        <%= mentor_avatar(mentor, "avatar-lg") %>
-        <div>
-          <h3 class="mentor-card-name"><%= mentor.name %></h3>
-          <p class="mentor-specialty"><%= mentor.specialty %></p>
-          <p class="mentor-tagline">“<%= mentor.tagline %>”</p>
-        </div>
-      <% end %>
+      <%= render "mentors/card", mentor: mentor %>
     <% end %>
   </div>
 
@@ -57,17 +48,7 @@
     <h2 class="village-section-title">Friends you made</h2>
     <div class="mentor-grid">
       <% @characters.each do |character| %>
-        <%= link_to mentor_path(character), class: "mentor-card" do %>
-          <%= mentor_avatar(character, "avatar-lg") %>
-          <div>
-            <h3 class="mentor-card-name"><%= character.name %></h3>
-            <% if character.waiting_for_approval? %>
-              <p class="mentor-waiting">⏳ Waiting for your grown-up</p>
-            <% end %>
-            <p class="mentor-specialty"><%= character.specialty %></p>
-            <p class="mentor-tagline">“<%= character.tagline %>”</p>
-          </div>
-        <% end %>
+        <%= render "mentors/card", mentor: character %>
       <% end %>
 
       <% if @characters.size < Mentor::MAX_CHARACTERS %>

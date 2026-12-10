@@ -21,6 +21,20 @@ class MessagesTest < ActionDispatch::IntegrationTest
     assert_equal "Breathe in for 4 seconds.", reply.content
   end
 
+  test "with the friend's 3rd answer comes the picture book offer (Leo's chat already has 1 answer)" do
+    with_fake_method(RubyLLM, :chat, ->(**) { FakeLLMChat.new("And then the dragon smiled.") }) do
+      post chat_messages_path(chats(:leo_bao)), params: { message: { content: "A dragon!" } }, as: :turbo_stream
+      assert_not chats(:leo_bao).messages.order(:created_at).last.offers_book # the 2nd answer
+
+      post chat_messages_path(chats(:leo_bao)), params: { message: { content: "A happy one" } }, as: :turbo_stream
+      assert chats(:leo_bao).messages.order(:created_at).last.offers_book # the 3rd answer
+    end
+
+    get chat_path(chats(:leo_bao))
+    assert_select ".book-offer form[action='#{chat_books_path(chats(:leo_bao))}']", count: 1
+    assert_select ".book-offer", text: /picture book/
+  end
+
   test "the mentor gets the whole conversation and what it remembers" do
     fake_ai = FakeLLMChat.new("Okay.")
 

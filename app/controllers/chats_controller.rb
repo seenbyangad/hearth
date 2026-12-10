@@ -42,12 +42,8 @@ class ChatsController < ApplicationController
       end
     end
 
-    # Little children (4 to 6) may not read yet: they go straight to the call screen
-    if current_kid.age_group == "little"
-      redirect_to call_chat_path(@chat)
-    else
-      redirect_to chat_path(@chat)
-    end
+    # The same chat for every age: type, or hold the microphone and talk (answers are read aloud)
+    redirect_to chat_path(@chat)
   end
 
   # Deletes the chat and all its messages. Only grown-ups can (in the Parent corner),

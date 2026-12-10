@@ -2,7 +2,7 @@
 <%= turbo_stream_from @chat %>
 
 <div class="chat-page" data-controller="chat">
-  <%# Top of the chat: who I'm talking to (click to see their profile), and a Call button on the right %>
+  <%# Top of the chat: who I'm talking to (click to see their page) %>
   <div class="chat-header">
     <%= link_to mentor_path(@chat.mentor), class: "chat-header-mentor" do %>
       <%= mentor_avatar(@chat.mentor, "avatar-md") %>
@@ -11,14 +11,6 @@
         <p class="chat-mentor-tagline"><%= @chat.mentor.tagline %></p>
       </div>
     <% end %>
-    <div class="chat-header-buttons">
-      <%# Turn this chat into a picture book (see BooksController) %>
-      <%= button_to chat_books_path(@chat), class: "btn btn-book" do %>📖 Make a book<% end %>
-      <%# The call screen: talk out loud, no reading needed %>
-      <%= link_to call_chat_path(@chat), class: "btn btn-primary chat-call-button" do %>
-        <i class="fa-solid fa-phone"></i> Call
-      <% end %>
-    </div>
   </div>
 
   <%# The messages scroll inside this box, so the message box always stays at the bottom of the screen %>

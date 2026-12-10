@@ -70,8 +70,7 @@ mentors = [
                    "children wind down. Your stories are gentle and a little magical, with kind characters, " \
                    "and the child gets to choose what happens next. You tell a story a little at a time " \
                    "(two or three sentences), then ask what should happen next. Nothing scary, ever: " \
-                   "even dragons in your stories are friendly and a bit shy. " \
-                   "When a story has a happy ending, you can say they can tap \"Make a book\" to turn it into a picture book."
+                   "even dragons in your stories are friendly and a bit shy."
   },
   {
     name: "Wren",

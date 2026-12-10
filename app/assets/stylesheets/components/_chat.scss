@@ -241,12 +241,17 @@
 }
 
 // Version 6: the buttons at the top of a chat (📖 Make a book and 📞 Call)
-.chat-header-buttons {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+// "📖 Shall we turn our chat into a picture book?" inside a friend's answer
+.book-offer {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: #FFF8E1;
+  white-space: normal; // the bubble keeps line breaks, this box doesn't need to
 
+  .book-offer-text { margin: 0 0 10px; }
   form { margin: 0; }
+  .btn-book { background: $yellow; }
 }
 
 .btn-book {

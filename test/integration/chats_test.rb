@@ -16,6 +16,14 @@ class ChatsTest < ActionDispatch::IntegrationTest
     assert_redirected_to chat_path(chats(:leo_bao))
   end
 
+  test "in the village, tapping a friend's card opens the chat (no profile page in between)" do
+    sign_in_as_kid kids(:leo)
+
+    get root_path
+
+    assert_select "form[action='#{mentor_chats_path(mentors(:pepper))}'] button.mentor-card", text: /Pepper/
+  end
+
   test "Talk to Pepper starts a chat the first time" do
     sign_in_as_kid kids(:leo)
 

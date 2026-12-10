@@ -1,0 +1,23 @@
+<%# One friend in the village. A child taps the card and the chat opens (no profile page in between). %>
+<%# Visitors, and friends still waiting for a grown-up's ✅, open the friend's page instead. %>
+<% card = capture do %>
+  <%= mentor_avatar(mentor, "avatar-lg") %>
+  <div>
+    <h3 class="mentor-card-name"><%= mentor.name %></h3>
+    <% if mentor.waiting_for_approval? %>
+      <p class="mentor-waiting">⏳ Waiting for your grown-up</p>
+    <% end %>
+    <p class="mentor-specialty"><%= mentor.specialty %></p>
+    <p class="mentor-tagline">“<%= mentor.tagline %>”</p>
+  </div>
+<% end %>
+
+<% if kid_mode? && !mentor.waiting_for_approval? %>
+  <%= button_to mentor_chats_path(mentor), class: "mentor-card", form_class: "mentor-card-form" do %>
+    <%= card %>
+  <% end %>
+<% else %>
+  <%= link_to mentor_path(mentor), class: "mentor-card" do %>
+    <%= card %>
+  <% end %>
+<% end %>

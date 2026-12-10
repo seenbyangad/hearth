@@ -85,6 +85,7 @@ class MessagesController < ApplicationController
     answer = ask_the_friend
 
     if SafetyCheck.answer_ok?(answer)
+      @reply.offers_book = time_for_a_book?
       finish_reply(answer)
       @reply_worked = true
     else
@@ -119,6 +120,13 @@ class MessagesController < ApplicationController
     end
 
     llm_chat.complete.content.to_s.strip
+  end
+
+  # "📖 Shall we turn our chat into a picture book?" comes with the friend's 3rd answer
+  # (there's a story to tell by then), and again every 5 answers after that.
+  def time_for_a_book?
+    answers = @chat.messages.where(role: "assistant", safety: nil).where.not(content: "").count + 1 # + this one
+    answers >= 3 && ((answers - 3) % 5).zero?
   end
 
   # Replaces the typing dots with the answer

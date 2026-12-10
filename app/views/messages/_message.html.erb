@@ -19,7 +19,8 @@
       <div class="chat-bubble chat-bubble-mentor chat-bubble-grown-up"><div class="chat-grown-up-title">💛 Tell a grown-up</div><%= format_message(message.content) %></div>
     <% else %>
       <%# format_message shows **bold** and *italics* (see app/helpers/application_helper.rb) %>
-      <div class="chat-bubble chat-bubble-mentor"><%= format_message(message.content) %></div>
+      <%# Sometimes the friend also offers to make a picture book (see MessagesController#time_for_a_book?) %>
+      <div class="chat-bubble chat-bubble-mentor"><%= format_message(message.content) %><%= render "messages/book_offer", message: message if message.offers_book? %></div>
     <% end %>
 
     <%# 🔊 Hear it (again). When it arrives live, it plays by itself (see speaker_controller.js) %>

@@ -139,7 +139,7 @@ class FamilyTest < ActionDispatch::IntegrationTest
 
     post play_kid_path(kids(:mia))
     post mentor_chats_path(sparkle)
-    assert_redirected_to call_chat_path(Chat.find_by(kid: kids(:mia), mentor: sparkle)) # Mia is 6: the call screen
+    assert_redirected_to chat_path(Chat.find_by(kid: kids(:mia), mentor: sparkle))
   end
 
   test "removing a child deletes their chats and memories" do

@@ -151,6 +151,10 @@
 @media (max-width: 767px) {
   .chat-bubble { max-width: 85%; }
 
+  // Phones: "🔊 Listen" goes under the friend's bubble, so the bubble keeps its width
+  .chat-row-mentor { flex-wrap: wrap; }
+  .chat-row-mentor .chat-speaker { margin-left: 40px; }
+
   // Phones: screen height minus the top bar (56px) and the page padding (32px)
   .chat-page { height: calc(100vh - 88px); height: calc(100dvh - 88px); }
   .chat-header { margin-bottom: 12px; padding-bottom: 12px; }
@@ -197,4 +201,94 @@
   color: $muted;
   font-size: 0.85rem;
   text-align: center;
+}
+
+// Version 6: the safety net's "tell a grown-up" answer
+.chat-bubble-grown-up {
+  border: 2px solid $yellow;
+  background: #FFF6DC;
+}
+
+.chat-grown-up-title {
+  margin-bottom: 4px;
+  font-weight: 900;
+}
+
+// "Bao is an AI. Your grown-up can see your chats." under the message box
+.chat-disclosure {
+  margin: 6px 0 0;
+  color: $muted;
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+// Version 6: the "🔊 Listen" button next to a friend's answer
+.chat-speaker {
+  align-self: center;
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border: none;
+  border-radius: 50px;
+  background: $pink;
+  color: $plum;
+  font-size: 0.85rem;
+  font-weight: 800;
+
+  &:hover { background: darken($pink, 5%); }
+
+  // While the answer plays, the button gently pulses
+  &.is-playing { animation: speaker-pulse 1s ease-in-out infinite; }
+}
+
+@keyframes speaker-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+}
+
+// "📖 Shall we turn our chat into a picture book?" inside a friend's answer
+.book-offer {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: #FFF8E1;
+  white-space: normal; // the bubble keeps line breaks, this box doesn't need to
+
+  .book-offer-text { margin: 0 0 10px; }
+  form { margin: 0; }
+  .btn-book { background: $yellow; }
+}
+
+.btn-book {
+  border-radius: 50px;
+  background: #FFF1C9;
+  color: $ink;
+  font-weight: 800;
+
+  &:hover { background: $yellow; }
+}
+
+// The 🎤 button inside the message box: tap, talk, tap "Done"
+.mic-button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 50px;
+  background: $pink;
+  color: $plum;
+  font-weight: 800;
+  transition: background 0.15s;
+
+  &:hover { background: darken($pink, 5%); }
+
+  // Listening: red and gently pulsing, "Done" to send
+  &.is-listening {
+    background: $red;
+    color: white;
+    animation: speaker-pulse 1s ease-in-out infinite;
+  }
+
+  &.is-thinking { background: $muted; color: white; }
 }

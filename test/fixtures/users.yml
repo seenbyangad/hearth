@@ -1,4 +1,4 @@
-# Test users. Both have the password "password".
+# Test users (parents). Both have the password "password" (it also opens the Parent corner).
 angad:
   email: angad@example.com
   first_name: Angad

@@ -1,0 +1,459 @@
+// Version 6, Hearth for Kids: "Who's playing?", the PIN and the Parent corner
+
+// "Who's playing?": big round faces, like choosing a profile on a TV app
+.whos-playing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 80vh;
+  text-align: center;
+}
+
+.whos-playing-title {
+  margin-bottom: 40px;
+  font-size: 3rem;
+  font-weight: 900;
+}
+
+.whos-playing-kids {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 32px;
+
+  form { margin: 0; }
+}
+
+.kid-face-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  border: none;
+  background: none;
+  color: $ink;
+  font-weight: 900;
+  font-size: 1.4rem;
+
+  .kid-face {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    font-size: 5rem;
+    box-shadow: 0 8px 0 rgba(0, 0, 0, 0.08);
+    transition: transform 0.15s;
+  }
+
+  &:hover .kid-face { transform: scale(1.08) rotate(-4deg); }
+}
+
+// One happy colour per child
+$kid-colors: (#FFD9E8, #D8F0FF, #DFF7D8, #FFF1C9, #EADCFF, #FFE0CC);
+@each $color in $kid-colors {
+  $i: index($kid-colors, $color) - 1;
+  .kid-color-#{$i} .kid-face { background: $color; }
+}
+
+.whos-playing-grownups {
+  margin-top: 56px;
+  color: $muted;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+// The PIN
+.grown-ups-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 80vh;
+}
+
+.grown-ups-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 40px;
+  border-radius: 32px;
+  background: white;
+  text-align: center;
+
+  h1 { font-weight: 900; }
+}
+
+.grown-ups-lock { font-size: 3.5rem; }
+
+.grown-ups-form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.grown-ups-form .form-control {
+  max-width: 280px;
+  border: 3px solid $pink;
+  border-radius: 20px;
+  text-align: center;
+
+  &:focus { box-shadow: none; border-color: $plum; }
+}
+
+.grown-ups-back {
+  display: inline-block;
+  margin-top: 20px;
+  color: $muted;
+  font-weight: 700;
+}
+
+// The Parent corner
+.parent-page {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.parent-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+
+  h1 { margin: 0; font-weight: 900; }
+}
+
+.parent-kicker {
+  margin: 0;
+  color: $muted;
+  font-weight: 800;
+}
+
+.parent-card {
+  padding: 28px;
+  margin-bottom: 24px;
+  border-radius: 28px;
+  background: white;
+
+  h1 { font-weight: 900; }
+}
+
+.parent-setup {
+  background: $pink;
+
+  li { margin: 8px 0; font-weight: 700; }
+  li.done { text-decoration: line-through; opacity: 0.6; }
+  li.done::after { content: " ✅"; }
+}
+
+.parent-section-title {
+  margin: 32px 0 16px;
+  font-size: 1.3rem;
+  font-weight: 900;
+}
+
+.parent-kids {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+.parent-kid-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px;
+  border-radius: 24px;
+  background: white;
+  color: $ink;
+  text-decoration: none;
+
+  h3 { margin: 0; font-size: 1.2rem; font-weight: 900; }
+}
+
+.parent-kid-face {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: $cream;
+  font-size: 2.2rem;
+}
+
+.parent-kid-add {
+  border: 3px dashed $pink;
+  background: transparent;
+
+  &:hover { color: $plum; background: white; }
+}
+
+.parent-footer {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-top: 48px;
+  color: $muted;
+
+  a, .btn-link { color: $muted; font-weight: 700; }
+  form { margin: 0; }
+}
+
+// The animal picker in the child's form
+.avatar-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.avatar-choice {
+  cursor: pointer;
+
+  input { position: absolute; opacity: 0; }
+
+  span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border: 3px solid transparent;
+    border-radius: 18px;
+    background: $cream;
+    font-size: 2rem;
+  }
+
+  input:checked + span { border-color: $plum; background: $pink; }
+  input:focus-visible + span { outline: 2px solid $plum; }
+}
+
+// The child at the bottom of the sidebar
+.sidebar-kid {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  color: white;
+  font-weight: 900;
+}
+
+.sidebar-kid-face { font-size: 1.6rem; }
+
+// "⏰ 12 min left today" under the child's name
+.sidebar-time {
+  padding: 0 12px 8px;
+  color: rgba(white, 0.75);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+// Phones: "⏰ 23 min" in the top bar (the child's face is already on the page, so it makes room)
+@media (max-width: 767px) {
+  .sidebar-user { align-items: center; }
+  .sidebar-kid { display: none; }
+  .sidebar-time { padding: 0 6px; white-space: nowrap; }
+}
+
+// A friend a child made, waiting for the grown-up's ✅
+.mentor-waiting {
+  margin: 2px 0;
+  color: $orange;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.mentor-waiting-big {
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: #FFF1C9;
+  font-weight: 800;
+}
+
+// Today's time, as a little bar
+.parent-time-bar {
+  height: 8px;
+  margin-top: 6px;
+  border-radius: 8px;
+  background: $cream;
+  overflow: hidden;
+
+  span { display: block; height: 100%; border-radius: 8px; background: $green; }
+}
+
+// Version 6: the paintbrush and other things that wiggle
+@keyframes wiggle {
+  from { transform: rotate(-2deg); }
+  to { transform: rotate(2deg); }
+}
+
+// The Goodnight page
+.goodnight {
+  max-width: 640px;
+  margin: 24px auto;
+  padding: 40px 24px;
+  border-radius: 40px;
+  background: linear-gradient(#FFE9B8, #FFF6E5);
+  text-align: center;
+
+  h1 { font-size: 2.4rem; font-weight: 900; }
+}
+
+.goodnight-sky { position: relative; height: 100px; }
+.goodnight-moon { font-size: 4.5rem; }
+.goodnight-star { position: absolute; color: $yellow; animation: twinkle 2s ease-in-out infinite; }
+.goodnight-star.s1 { top: 10px; left: 25%; }
+.goodnight-star.s2 { top: 50px; right: 22%; animation-delay: 0.7s; }
+.goodnight-star.s3 { top: 0; right: 35%; animation-delay: 1.3s; }
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.2; }
+  50% { opacity: 1; }
+}
+
+.goodnight-lead { font-size: 1.2rem; font-weight: 700; }
+
+.goodnight-friends {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 28px 0;
+}
+
+.goodnight-friend {
+  position: relative;
+  animation: wave-hello 1.2s ease-in-out infinite alternate;
+
+  span { position: absolute; right: -6px; bottom: -4px; font-size: 1.6rem; }
+}
+
+@keyframes wave-hello {
+  from { transform: translateY(0); }
+  to { transform: translateY(-8px); }
+}
+
+.goodnight-idea {
+  padding: 20px;
+  border-radius: 24px;
+  background: white;
+}
+
+.goodnight-idea-title { margin: 0; font-weight: 800; opacity: 0.7; }
+.goodnight-idea-text { margin: 4px 0 0; font-size: 1.3rem; font-weight: 900; }
+
+.goodnight-grownups {
+  display: inline-block;
+  margin-top: 28px;
+  color: inherit;
+  font-weight: 800;
+  opacity: 0.7;
+}
+
+// The Parent corner: alerts, approvals, summaries, books
+.parent-alert {
+  display: flex;
+  gap: 14px;
+  padding: 18px;
+  margin-bottom: 12px;
+  border-radius: 22px;
+  background: #FFF6DC;
+  border: 2px solid $yellow;
+
+  form { margin: 0; }
+}
+
+.parent-alert-serious { background: #FFE8DA; border-color: $orange; }
+.parent-alert-icon { font-size: 1.8rem; }
+.parent-alert-title { margin-bottom: 4px; font-weight: 900; }
+.parent-alert-quote { margin-bottom: 6px; font-style: italic; }
+.parent-alert-help { font-size: 0.9rem; color: $muted; }
+
+.parent-alert-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  form { margin: 0; }
+}
+
+.parent-waiting { display: grid; gap: 12px; }
+
+.parent-waiting-card {
+  display: flex;
+  gap: 16px;
+  padding: 18px;
+  border-radius: 22px;
+  background: white;
+
+  h3 { font-size: 1.2rem; font-weight: 900; }
+}
+
+.parent-waiting-personality { color: $muted; font-size: 0.9rem; white-space: pre-line; }
+
+.parent-kid-card-big {
+  flex-direction: column;
+  align-items: stretch;
+
+  h3 a { color: $ink; text-decoration: none; }
+}
+
+.parent-summary {
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: $cream;
+}
+
+.parent-kid-more { font-weight: 800; font-size: 0.9rem; }
+
+.parent-kid-face-big { width: 84px; height: 84px; font-size: 3rem; background: white; }
+
+.parent-books {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 14px;
+}
+
+.parent-book {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px;
+  border-radius: 18px;
+  background: white;
+  color: $ink;
+  text-decoration: none;
+
+  img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; }
+  span { font-weight: 900; line-height: 1.2; }
+  small { color: $muted; }
+}
+
+.parent-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid $cream;
+
+  &:last-child { border-bottom: none; }
+  form { margin: 0; }
+}
+
+.parent-transcript { display: flex; flex-direction: column; gap: 10px; }
+
+.parent-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 12px;
+}
+
+.parent-line-who { min-width: 110px; font-weight: 900; }
+.parent-line-serious { background: #FFE8DA; }
+.parent-line-watch { background: #FFF6DC; }

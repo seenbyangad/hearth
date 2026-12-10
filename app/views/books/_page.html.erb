@@ -1,0 +1,14 @@
+<%# One page. Replaced live when its picture is drawn (see BookPageJob). %>
+<div id="book_page_<%= page.position %>" class="book-page" data-book-target="page"
+     data-audio="<%= rails_blob_path(page.audio, only_path: true) if page.audio.attached? %>">
+  <div class="book-picture">
+    <% if page.picture.attached? %>
+      <%= image_tag rails_blob_path(page.picture, only_path: true), alt: page.picture_description %>
+    <% elsif page.drawing_failed %>
+      <span class="book-picture-placeholder">🌈</span>
+    <% else %>
+      <span class="book-picture-placeholder book-painting">🖌️</span>
+    <% end %>
+  </div>
+  <p class="book-text"><%= page.text %></p>
+</div>

@@ -1,0 +1,42 @@
+<%# Everything inside the book. Replaced live when the words are written (see BookJob). %>
+<div id="book_body">
+  <% if book.status == "writing" %>
+    <div class="book-making">
+      <div class="book-making-pencil">✏️</div>
+      <h1><%= book.mentor.name %> is writing your book...</h1>
+      <p>It takes about a minute. The pictures come next!</p>
+    </div>
+  <% elsif book.status == "failed" %>
+    <div class="book-making">
+      <div class="book-making-pencil">🙈</div>
+      <h1>Oops, this book didn't work.</h1>
+      <p>Let's go back and try again with another story!</p>
+    </div>
+  <% else %>
+    <h1 class="book-title"><%= book.title %></h1>
+    <p class="book-byline">A story by <%= book.kid.name %> and <%= book.mentor.name %></p>
+    <%= render "books/status", book: book %>
+
+    <div class="book-pages">
+      <%= render partial: "books/page", collection: book.pages, as: :page %>
+    </div>
+
+    <div class="book-controls">
+      <button type="button" class="btn book-arrow" data-action="book#previous" data-book-target="previous" title="Back">◀</button>
+      <button type="button" class="btn btn-primary btn-lg book-read" data-action="book#readAloud" data-book-target="readButton">
+        🔊 Read it to me
+      </button>
+      <button type="button" class="btn book-arrow" data-action="book#next" data-book-target="next" title="Next page">▶</button>
+    </div>
+    <p class="book-counter" data-book-target="counter"></p>
+
+    <% if book.ready? %>
+      <%# 🖍️ The same pictures as black outlines, to print and colour in %>
+      <% if book.pages.any? { |page| page.colouring.attached? } || !kid_mode? %>
+        <%= link_to "🖍️ Colouring pages", colouring_book_path(book), class: "btn btn-book mt-2" %>
+      <% else %>
+        <%= button_to "🖍️ Make a colouring book", make_colouring_book_path(book), class: "btn btn-book mt-2" %>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>

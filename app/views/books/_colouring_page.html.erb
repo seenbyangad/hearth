@@ -1,0 +1,8 @@
+<div id="colouring_page_<%= page.position %>" class="colouring-page">
+  <% if page.colouring.attached? %>
+    <%= image_tag rails_blob_path(page.colouring, only_path: true), alt: "Colouring page #{page.position}" %>
+  <% else %>
+    <div class="colouring-waiting"><span class="book-painting">🖍️</span> Drawing the outlines...</div>
+  <% end %>
+  <p class="colouring-text"><%= page.text %></p>
+</div>

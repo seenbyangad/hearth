@@ -1,0 +1,173 @@
+// Version 6: picture books and the bookshelf
+
+.book-reader {
+  max-width: 720px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.book-title {
+  margin: 8px 0 0;
+  font-size: 2.2rem;
+  font-weight: 900;
+}
+
+.book-byline { color: $muted; font-weight: 700; }
+
+.book-drawing-note {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 20px;
+  background: $pink;
+  font-weight: 800;
+}
+
+// Only the current page shows (see book_controller.js)
+.book-page { display: none; }
+.book-page.is-current { display: block; animation: page-in 0.35s ease-out; }
+
+@keyframes page-in {
+  from { opacity: 0; transform: translateX(20px) rotate(1deg); }
+  to { opacity: 1; transform: none; }
+}
+
+.book-picture {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  max-height: 55vh;
+  margin: 16px auto;
+  overflow: hidden;
+  border: 10px solid white;
+  border-radius: 28px;
+  background: $cream;
+  box-shadow: 0 12px 30px rgba($ink, 0.12);
+
+  img { width: 100%; height: 100%; object-fit: cover; }
+}
+
+.book-picture-placeholder { font-size: 5rem; }
+
+// The paintbrush wiggles while the picture is drawn
+.book-painting { animation: wiggle 0.5s ease-in-out infinite alternate; }
+
+.book-text {
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.book-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.book-arrow {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: white;
+  font-size: 1.3rem;
+
+  &:disabled { opacity: 0.3; }
+}
+
+.book-counter { margin-top: 8px; color: $muted; font-weight: 700; }
+
+// "Juno is writing your book..."
+.book-making {
+  padding: 60px 20px;
+
+  h1 { font-weight: 900; }
+}
+
+.book-making-pencil {
+  font-size: 5rem;
+  animation: writing 0.8s ease-in-out infinite alternate;
+}
+
+@keyframes writing {
+  from { transform: translateX(-12px) rotate(-10deg); }
+  to { transform: translateX(12px) rotate(10deg); }
+}
+
+// The bookshelf: covers standing on wooden shelves
+.bookshelf-page { max-width: 980px; margin: 0 auto; }
+
+.bookshelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 28px 20px;
+  padding: 24px 20px 12px;
+  border-radius: 24px;
+  background: repeating-linear-gradient(transparent 0, transparent 246px, #C98B55 246px, #C98B55 262px), #FFF3E2;
+}
+
+.bookshelf-book {
+  color: $ink;
+  text-align: center;
+  text-decoration: none;
+  transition: transform 0.15s;
+
+  &:hover { color: $ink; transform: translateY(-6px) rotate(-2deg); }
+}
+
+.bookshelf-cover {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 8px 18px 18px 8px;
+  border-left: 8px solid $plum;
+  background: white;
+  box-shadow: 0 8px 16px rgba($ink, 0.15);
+  font-size: 3rem;
+
+  img { width: 100%; height: 100%; object-fit: cover; }
+}
+
+.bookshelf-title { margin: 10px 0 0; font-weight: 900; line-height: 1.2; }
+.bookshelf-friend { margin: 0; color: $muted; font-size: 0.85rem; font-weight: 700; }
+
+.bookshelf-empty {
+  padding: 40px;
+  border-radius: 24px;
+  background: white;
+  text-align: center;
+  font-size: 1.2rem;
+}
+
+// 🖍️ Colouring pages
+.colouring-book { max-width: 720px; margin: 0 auto; text-align: center; }
+.colouring-top { display: flex; justify-content: space-between; align-items: center; }
+
+.colouring-page {
+  margin: 24px 0;
+  padding: 16px;
+  border-radius: 20px;
+  background: white;
+
+  img { width: 100%; max-width: 640px; }
+}
+
+.colouring-waiting {
+  padding: 120px 0;
+  color: $muted;
+  font-weight: 800;
+
+  span { display: inline-block; font-size: 2.5rem; }
+}
+
+.colouring-text { margin: 12px 0 0; font-size: 1.2rem; font-weight: 700; }
+
+// When printing: only the colouring pages, one per sheet of paper
+@media print {
+  .sidebar, .no-print, .alert { display: none !important; }
+  .app-main { padding: 0 !important; margin: 0 !important; }
+  .colouring-page { page-break-after: always; border-radius: 0; }
+}

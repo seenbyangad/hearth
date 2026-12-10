@@ -1,10 +1,10 @@
-# Angad already has a chat with Bao. Sam has one too.
-angad_bao:
+# Leo (Angad's son) already has a chat with Bao. Zoe (Sam's daughter) has one too.
+leo_bao:
   title: Chat with Bao
-  user: angad
+  kid: leo
   mentor: bao
 
-sam_bao:
+zoe_bao:
   title: Chat with Bao
-  user: sam
+  kid: zoe
   mentor: bao

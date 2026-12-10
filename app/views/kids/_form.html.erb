@@ -1,0 +1,42 @@
+<%= simple_form_for kid do |f| %>
+  <%= f.error_notification %>
+
+  <%= f.input :name, label: "First name or nickname", hint: "Never a full name. This is what the friends will call them.",
+                     input_html: { maxlength: 20, autofocus: kid.new_record? } %>
+  <%= f.input :age, collection: Kid::AGES.to_a, include_blank: false, label: "Age",
+                    hint: "Friends talk differently to a 5-year-old and an 11-year-old." %>
+
+  <%# The animal they tap on "Who's playing?" (big emoji tiles instead of a dropdown) %>
+  <fieldset class="mb-3">
+    <legend class="form-label">Their animal</legend>
+    <div class="avatar-picker">
+      <% Kid::AVATARS.each do |avatar| %>
+        <label class="avatar-choice">
+          <%= f.radio_button :avatar, avatar %>
+          <span><%= avatar %></span>
+        </label>
+      <% end %>
+    </div>
+  </fieldset>
+
+  <%= f.input :daily_minutes, collection: [5, 10, 15, 20, 30, 45, 60, 90], include_blank: false,
+                              label: "Time on Hearth each day (minutes)",
+                              hint: "When it's used up, the friends say goodbye until tomorrow." %>
+
+  <%# Village friends: tick the ones this child can talk to (all of them, unless you change it) %>
+  <details class="mb-4 kid-friends-choice">
+    <summary class="form-label">Friends they can talk to (all of them)</summary>
+    <%= hidden_field_tag "kid[allowed_friend_ids][]", "" %>
+    <% Mentor.village.order(:id).each do |mentor| %>
+      <div class="form-check">
+        <%= check_box_tag "kid[allowed_friend_ids][]", mentor.id, kid.allowed_friend_ids.include?(mentor.id),
+                          id: "friend_#{mentor.id}", class: "form-check-input" %>
+        <label class="form-check-label" for="friend_<%= mentor.id %>">
+          <strong><%= mentor.name %></strong> · <%= mentor.specialty %>
+        </label>
+      </div>
+    <% end %>
+  </details>
+
+  <%= f.button :submit, kid.new_record? ? "Add to the family" : "Save", class: "btn btn-primary btn-lg" %>
+<% end %>

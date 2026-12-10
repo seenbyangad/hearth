@@ -37,9 +37,13 @@ class FakeLLMChat
     @messages << { role: role, content: content }
   end
 
-  # Streaming: "Breathe in slowly" is sent as "Breathe", " ", "in", " ", "slowly"
+  # Without a block: the whole answer at once.
+  # With a block (streaming): "Breathe in slowly" is sent as "Breathe", " ", "in", " ", "slowly"
   def complete
+    return Chunk.new(@answer) unless block_given?
+
     @answer.scan(/\S+|\s+/).each { |piece| yield Chunk.new(piece) }
+    Chunk.new(@answer)
   end
 
   def ask(text)
@@ -69,9 +73,52 @@ module ActiveSupport
   end
 end
 
+# The safety net (Guardian and SafetyCheck) calls OpenAI too. In page tests and job tests, it says "all fine"
+# by default, so tests about other things don't need to think about it (and never call OpenAI).
+# Safety tests swap these for other answers. test/models/safety_test.rb tests the real ones.
+module FakeSafetyNet
+  extend ActiveSupport::Concern
+
+  included do
+    setup do
+      @real_guardian_check = Guardian.method(:check)
+      @real_answer_ok = SafetyCheck.method(:answer_ok?)
+      Guardian.define_singleton_method(:check) { |*_args, **_options| { "level" => "ok", "parent_note" => "" } }
+      SafetyCheck.define_singleton_method(:answer_ok?) { |*_args| true }
+    end
+
+    teardown do
+      Guardian.define_singleton_method(:check, @real_guardian_check)
+      SafetyCheck.define_singleton_method(:answer_ok?, @real_answer_ok)
+    end
+  end
+end
+
+module ActiveJob
+  class TestCase
+    include FakeSafetyNet
+  end
+end
+
 module ActionDispatch
   class IntegrationTest
+    include FakeSafetyNet
+
     # Lets tests log in with sign_in(users(:angad))
     include Devise::Test::IntegrationHelpers
+
+    # Logs in as the child's parent and taps the child's face on "Who's playing?" (kid mode).
+    # Logging in with Devise's sign_in skips our "after login" step, so we open parent mode with the password first.
+    def sign_in_as_kid(kid)
+      sign_in kid.user
+      post grown_ups_path, params: { password: "password" }
+      post play_kid_path(kid)
+    end
+
+    # Logs in as a parent, in parent mode (the Parent corner)
+    def sign_in_as_parent(user)
+      sign_in user
+      post grown_ups_path, params: { password: "password" }
+    end
   end
 end

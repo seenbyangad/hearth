@@ -1,0 +1,95 @@
+<%# The Parent corner (behind the account password, see GrownUpsController) %>
+<%# Live updates for the daily summaries (see DailySummaryJob) %>
+<%= turbo_stream_from current_user, :parent_corner %>
+
+<div class="parent-page">
+  <div class="parent-header">
+    <div>
+      <p class="parent-kicker"><i class="fa-solid fa-lock-open"></i> Parent corner</p>
+      <h1>Hi <%= current_user.first_name %></h1>
+    </div>
+    <% if @kids.any? %>
+      <%= link_to play_path, class: "btn btn-primary btn-lg" do %>
+        <i class="fa-solid fa-play"></i> Who's playing?
+      <% end %>
+    <% end %>
+  </div>
+
+
+  <%# The safety net's alerts %>
+  <% if @alerts.any? %>
+    <h2 class="parent-section-title">Needs your attention</h2>
+    <% @alerts.each do |alert| %>
+      <%= render "parent/alert", alert: alert %>
+    <% end %>
+  <% end %>
+
+  <%# Friends the children made with ✨ %>
+  <% if @waiting_characters.any? %>
+    <h2 class="parent-section-title">Waiting for your ✅</h2>
+    <div class="parent-waiting">
+      <% @waiting_characters.each do |character| %>
+        <div class="parent-waiting-card">
+          <%= mentor_avatar(character, "avatar-lg") %>
+          <div class="flex-grow-1">
+            <h3><%= character.name %> <span class="text-muted">· made by <%= character.kid&.name %></span></h3>
+            <p class="mb-1"><strong><%= character.specialty %></strong> · “<%= character.tagline %>”</p>
+            <p class="parent-waiting-personality"><%= character.personality.to_s.truncate(220) %></p>
+            <div class="parent-alert-actions">
+              <%= button_to "✅ Yes, they can play", approve_mentor_path(character), class: "btn btn-sm btn-primary" %>
+              <%= button_to "No, remove", mentor_path(character), method: :delete, class: "btn btn-sm btn-outline-danger",
+                            form: { data: { turbo_confirm: "Remove #{character.name}?" } } %>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+
+  <h2 class="parent-section-title">Your children today</h2>
+  <div class="parent-kids">
+    <% @kids.each do |kid| %>
+      <div class="parent-kid-card parent-kid-card-big">
+        <div class="d-flex align-items-center gap-3 w-100">
+          <div class="parent-kid-face"><%= kid.avatar %></div>
+          <div class="flex-grow-1">
+            <h3><%= link_to kid.name, kid_path(kid) %> <span class="text-muted">· <%= kid.age %></span></h3>
+            <p class="text-muted mb-0">
+              Today: <strong><%= kid.minutes_on(@today) %> of <%= kid.daily_minutes %> minutes</strong>
+            </p>
+            <div class="parent-time-bar"><span style="width: <%= [kid.minutes_on(@today) * 100 / kid.daily_minutes, 100].min %>%"></span></div>
+          </div>
+          <%= link_to edit_kid_path(kid), class: "btn btn-outline-secondary btn-sm", title: "Settings" do %>
+            <i class="fa-solid fa-gear"></i>
+          <% end %>
+        </div>
+        <%= render "parent/summary", kid: kid, summary: @summaries[kid.id] %>
+        <%= link_to "See #{kid.name}'s chats, memories and books →", kid_path(kid), class: "parent-kid-more" %>
+      </div>
+    <% end %>
+    <%= link_to new_kid_path, class: "parent-kid-card parent-kid-add" do %>
+      <div class="parent-kid-face">＋</div>
+      <h3 class="mb-0">Add a child</h3>
+    <% end %>
+  </div>
+
+  <% if @books.any? %>
+    <h2 class="parent-section-title">New books</h2>
+    <div class="parent-books">
+      <% @books.each do |book| %>
+        <%= link_to book_path(book), class: "parent-book" do %>
+          <% if book.cover&.attached? %>
+            <%= image_tag rails_blob_path(book.cover, only_path: true), alt: "" %>
+          <% end %>
+          <span><%= book.title %></span>
+          <small><%= book.kid.name %> with <%= book.mentor.name %></small>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <div class="parent-footer">
+    <%= link_to "My account", edit_user_registration_path %>
+    <%= button_to "Log out", destroy_user_session_path, method: :delete, class: "btn btn-link p-0" %>
+  </div>
+</div>

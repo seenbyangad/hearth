@@ -9,7 +9,8 @@ class MentorTest < ActiveSupport::TestCase
       tagline: "One push-up at a time.",
       personality: "A bouncy dinosaur who cheers loudly.",
       appearance: "A small green dinosaur in a headband",
-      user: users(:angad)
+      user: users(:angad),
+      kid: kids(:leo)
     }.merge(fields))
   end
 
@@ -40,7 +41,7 @@ class MentorTest < ActiveSupport::TestCase
     character.valid?
 
     assert_includes character.system_prompt, "You are Rex"
-    assert_includes character.system_prompt, "helps with Fitness"
+    assert_includes character.system_prompt, "loves Fitness"
     assert_includes character.system_prompt, "A bouncy dinosaur who cheers loudly."
     assert_includes character.system_prompt, Mentor::SAFETY_RULES
   end

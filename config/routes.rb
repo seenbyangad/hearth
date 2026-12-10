@@ -2,7 +2,26 @@ Rails.application.routes.draw do
   # Serves character pictures saved in the database (on Heroku, see config/storage.yml)
   mount ActiveStorageDB::Engine => "/active_storage_db"
 
-  devise_for :users
+  # Our own small versions of Devise's log in and sign up pages: they start parent mode (see app/controllers/users)
+  devise_for :users, controllers: { sessions: "users/sessions", registrations: "users/registrations" }
+
+  # Version 6, Hearth for Kids (see docs/specs/v6-hearth-for-kids.md)
+  get "play", to: "kids#index", as: :play     # "Who's playing?"
+  get "parent", to: "parent#show", as: :parent # the Parent corner
+  resources :kids, only: [:show, :new, :create, :edit, :update, :destroy] do
+    member do
+      post :play # a child taps their face: kid mode starts
+    end
+  end
+  # "Grown-ups only": the account password leaves kid mode and opens the Parent corner
+  get "grown-ups", to: "grown_ups#new", as: :grown_ups
+  post "grown-ups", to: "grown_ups#create"
+  # Every minute in kid mode, the page says "still playing" (for the minutes left today)
+  resource :playtime, only: [:create]
+  # When the minutes for today are used up
+  get "goodnight", to: "goodnight#show", as: :goodnight
+  get "parent/chats/:id", to: "parent#chat", as: :parent_chat # reading a child's chat
+  resources :safety_alerts, only: [:update]                     # "Seen" on an alert
   root to: "mentors#index" # the village is the home page (anyone can look around)
 
   resources :mentors, only: [:index, :show, :new, :create, :edit, :update, :destroy] do
@@ -14,11 +33,27 @@ Rails.application.routes.draw do
     # "Draw again" on a character's page: POST /mentors/:id/redraw
     member do
       post :redraw
+      post :approve # a grown-up says ✅ to a character their child made
     end
   end
 
   resources :chats, only: [:index, :show, :destroy] do
     resources :messages, only: [:create]
+    # The 🎤 button: a recording in, the words out
+    resources :transcriptions, only: [:create]
+    # "📖 Make a book" from this chat
+    resources :books, only: [:create]
+  end
+
+  # The microphone outside a chat (saying the idea for a new friend)
+  resources :transcriptions, only: [:create]
+
+  # The bookshelf and reading a book
+  resources :books, only: [:index, :show] do
+    member do
+      post :make_colouring # 🖍️ turn the book into a colouring book
+      get :colouring       # the colouring pages, ready to print
+    end
   end
 
   # "Forget" button on a mentor's page

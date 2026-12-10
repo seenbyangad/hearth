@@ -13,7 +13,7 @@ pepper:
   avatar: pepper.svg
   system_prompt: You are Pepper, a cheerful cooking mentor on Hearth.
 
-# A character that Angad made (only Angad can see it)
+# A character that Leo made (only Leo can see it). His dad approved it.
 olive:
   name: Olive
   specialty: Studying
@@ -22,3 +22,5 @@ olive:
   appearance: A sleepy owl with round glasses
   system_prompt: You are Olive, a mentor on Hearth who helps with Studying.
   user: angad
+  kid: leo
+  approved_at: <%= 1.day.ago %>

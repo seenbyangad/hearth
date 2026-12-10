@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_182745) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_154051) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -49,25 +49,70 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_182745) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
+  create_table "book_pages", force: :cascade do |t|
+    t.bigint "book_id", null: false
+    t.integer "position", null: false
+    t.text "text", null: false
+    t.text "picture_description"
+    t.boolean "drawing_failed", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["book_id"], name: "index_book_pages_on_book_id"
+  end
+
+  create_table "books", force: :cascade do |t|
+    t.bigint "kid_id", null: false
+    t.bigint "mentor_id", null: false
+    t.string "title"
+    t.string "status", default: "writing", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["kid_id"], name: "index_books_on_kid_id"
+    t.index ["mentor_id"], name: "index_books_on_mentor_id"
+  end
+
   create_table "chats", force: :cascade do |t|
     t.string "title"
-    t.bigint "user_id", null: false
     t.bigint "mentor_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "kid_id", null: false
+    t.index ["kid_id", "mentor_id"], name: "index_chats_on_kid_id_and_mentor_id", unique: true
+    t.index ["kid_id"], name: "index_chats_on_kid_id"
     t.index ["mentor_id"], name: "index_chats_on_mentor_id"
-    t.index ["user_id", "mentor_id"], name: "index_chats_on_user_id_and_mentor_id", unique: true
-    t.index ["user_id"], name: "index_chats_on_user_id"
+  end
+
+  create_table "daily_summaries", force: :cascade do |t|
+    t.bigint "kid_id", null: false
+    t.date "day", null: false
+    t.text "text"
+    t.integer "messages_count", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["kid_id", "day"], name: "index_daily_summaries_on_kid_id_and_day", unique: true
+    t.index ["kid_id"], name: "index_daily_summaries_on_kid_id"
+  end
+
+  create_table "kids", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "name", null: false
+    t.integer "age", null: false
+    t.string "avatar", null: false
+    t.integer "daily_minutes", default: 30, null: false
+    t.jsonb "hidden_mentor_ids", default: [], null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_kids_on_user_id"
   end
 
   create_table "memories", force: :cascade do |t|
     t.string "content"
-    t.bigint "user_id", null: false
     t.bigint "mentor_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "kid_id", null: false
+    t.index ["kid_id"], name: "index_memories_on_kid_id"
     t.index ["mentor_id"], name: "index_memories_on_mentor_id"
-    t.index ["user_id"], name: "index_memories_on_user_id"
   end
 
   create_table "mentors", force: :cascade do |t|
@@ -84,6 +129,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_182745) do
     t.string "photo_status"
     t.text "greeting"
     t.jsonb "starters", default: [], null: false
+    t.bigint "kid_id"
+    t.datetime "approved_at"
+    t.string "voice"
+    t.text "voice_style"
+    t.index ["kid_id"], name: "index_mentors_on_kid_id"
     t.index ["user_id"], name: "index_mentors_on_user_id"
   end
 
@@ -94,7 +144,34 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_182745) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.jsonb "quick_replies", default: [], null: false
+    t.string "safety"
+    t.boolean "offers_book", default: false, null: false
     t.index ["chat_id"], name: "index_messages_on_chat_id"
+  end
+
+  create_table "safety_alerts", force: :cascade do |t|
+    t.bigint "kid_id", null: false
+    t.bigint "chat_id", null: false
+    t.bigint "message_id"
+    t.string "level", null: false
+    t.string "source", null: false
+    t.text "note"
+    t.datetime "seen_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["chat_id"], name: "index_safety_alerts_on_chat_id"
+    t.index ["kid_id"], name: "index_safety_alerts_on_kid_id"
+    t.index ["message_id"], name: "index_safety_alerts_on_message_id"
+  end
+
+  create_table "screen_times", force: :cascade do |t|
+    t.bigint "kid_id", null: false
+    t.date "day", null: false
+    t.integer "seconds", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["kid_id", "day"], name: "index_screen_times_on_kid_id_and_day", unique: true
+    t.index ["kid_id"], name: "index_screen_times_on_kid_id"
   end
 
   create_table "users", force: :cascade do |t|
@@ -112,10 +189,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_182745) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "book_pages", "books"
+  add_foreign_key "books", "kids"
+  add_foreign_key "books", "mentors"
+  add_foreign_key "chats", "kids"
   add_foreign_key "chats", "mentors"
-  add_foreign_key "chats", "users"
+  add_foreign_key "daily_summaries", "kids"
+  add_foreign_key "kids", "users"
+  add_foreign_key "memories", "kids"
   add_foreign_key "memories", "mentors"
-  add_foreign_key "memories", "users"
+  add_foreign_key "mentors", "kids"
   add_foreign_key "mentors", "users"
   add_foreign_key "messages", "chats"
+  add_foreign_key "safety_alerts", "chats"
+  add_foreign_key "safety_alerts", "kids"
+  add_foreign_key "safety_alerts", "messages"
+  add_foreign_key "screen_times", "kids"
 end

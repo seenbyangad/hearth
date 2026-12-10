@@ -1,0 +1,9 @@
+<%# The 🎤 button: tap it, talk, tap it again. The words are sent (see recorder_controller.js). %>
+<%# In a chat, what the child said is sent as a message. heard: says what else to do with it (like the ✨ idea box). %>
+<button type="button" class="mic-button" title="Talk instead of typing"
+        data-controller="recorder"
+        data-recorder-url-value="<%= local_assigns[:chat] ? chat_transcriptions_path(chat) : transcriptions_path %>"
+        data-action="click->recorder#toggle recorder:heard-><%= local_assigns[:heard] || 'chat#sendHeard' %>">
+  <i class="fa-solid fa-microphone"></i>
+  <span class="mic-label" data-recorder-target="label">Talk</span>
+</button>

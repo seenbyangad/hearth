@@ -3,43 +3,57 @@
     <i class="fa-solid fa-house-chimney"></i> Hearth
   <% end %>
 
-  <nav class="sidebar-nav">
-    <%= link_to root_path, class: "sidebar-link #{'active' if current_page?(root_path) || current_page?(mentors_path)}", title: "Village" do %>
-      <i class="fa-solid fa-tree-city"></i> <span class="sidebar-text">Village</span>
-    <% end %>
-    <% if user_signed_in? %>
-      <%= link_to chats_path, class: "sidebar-link #{'active' if current_page?(chats_path)}", title: "My chats" do %>
-        <i class="fa-regular fa-comments"></i> <span class="sidebar-text">My chats</span>
+  <% if kid_mode? %>
+    <%# Kid mode: the village, my chats, and a lock to call a grown-up (no account, no log out) %>
+    <nav class="sidebar-nav">
+      <%= link_to root_path, class: "sidebar-link #{'active' if current_page?(root_path)}", title: "Village" do %>
+        <i class="fa-solid fa-tree-city"></i> <span class="sidebar-text">Village</span>
       <% end %>
-    <% end %>
-  </nav>
+      <%= link_to books_path, class: "sidebar-link #{'active' if current_page?(books_path)}", title: "My books" do %>
+        <i class="fa-solid fa-book-open"></i> <span class="sidebar-text">My books</span>
+      <% end %>
+    </nav>
 
-  <% if user_signed_in? %>
-    <%# One chat per mentor. The chat with the newest message is at the top, and the open chat is highlighted. %>
-    <p class="sidebar-label">Recent chats</p>
+    <p class="sidebar-label">My friends</p>
     <div class="sidebar-chats">
-      <% recent_chats = current_user.chats.includes(:mentor).order(updated_at: :desc) %>
+      <% recent_chats = current_kid.friend_chats.includes(:mentor).order(updated_at: :desc) %>
       <% if recent_chats.empty? %>
-        <p class="sidebar-empty">No chats yet. Pick a mentor in the village!</p>
+        <p class="sidebar-empty">No chats yet. Tap a friend in the village!</p>
       <% end %>
       <% recent_chats.each do |chat| %>
-        <%# The link and the trash button sit side by side (a button can't go inside a link) %>
-        <div class="sidebar-chat-item">
-          <%= link_to chat_path(chat), class: "sidebar-chat #{'active' if current_page?(chat_path(chat))}" do %>
-            <%= mentor_avatar(chat.mentor, "avatar-sm") %>
-            <div class="sidebar-chat-text">
-              <div class="sidebar-chat-name"><%= chat.mentor.name %></div>
-              <div class="sidebar-chat-preview"><%= chat.preview %></div>
-            </div>
-          <% end %>
-          <%# Only shows when the mouse is over the chat (see _sidebar.scss) %>
-          <%= button_to chat_path(chat), method: :delete, class: "sidebar-chat-delete", title: "Delete chat",
-                        form: { data: { turbo_confirm: "Delete your chat with #{chat.mentor.name}? This can't be undone." } } do %>
-            <i class="fa-regular fa-trash-can"></i>
-          <% end %>
-        </div>
+        <%= link_to chat_path(chat), class: "sidebar-chat #{'active' if current_page?(chat_path(chat))}" do %>
+          <%= mentor_avatar(chat.mentor, "avatar-sm") %>
+          <div class="sidebar-chat-text">
+            <div class="sidebar-chat-name"><%= chat.mentor.name %></div>
+            <div class="sidebar-chat-preview"><%= chat.preview %></div>
+          </div>
+        <% end %>
       <% end %>
     </div>
+
+    <div class="sidebar-user">
+      <div class="sidebar-kid">
+        <span class="sidebar-kid-face"><%= current_kid.avatar %></span>
+        <span class="sidebar-text"><%= current_kid.name %></span>
+      </div>
+      <%= render "shared/playtime" unless controller_name == "goodnight" %>
+      <%= link_to grown_ups_path, class: "sidebar-link", title: "Grown-ups" do %>
+        <i class="fa-solid fa-lock"></i> <span class="sidebar-text">Grown-ups</span>
+      <% end %>
+    </div>
+  <% elsif user_signed_in? %>
+    <%# Parent mode %>
+    <nav class="sidebar-nav">
+      <%= link_to parent_path, class: "sidebar-link #{'active' if current_page?(parent_path)}", title: "Parent corner" do %>
+        <i class="fa-solid fa-lock-open"></i> <span class="sidebar-text">Parent corner</span>
+      <% end %>
+      <% if current_user.kids.any? %>
+        <%= link_to play_path, class: "sidebar-link #{'active' if current_page?(play_path)}", title: "Who's playing?" do %>
+          <i class="fa-solid fa-children"></i> <span class="sidebar-text">Who's playing?</span>
+        <% end %>
+      <% end %>
+    </nav>
+    <div class="sidebar-chats"></div>
 
     <div class="sidebar-user">
       <%= link_to edit_user_registration_path, class: "sidebar-link", title: "My account" do %>
@@ -50,9 +64,14 @@
       <% end %>
     </div>
   <% else %>
-    <%# Logged out (like Dippy): you can look around, but you need an account to chat %>
+    <nav class="sidebar-nav">
+      <%= link_to root_path, class: "sidebar-link #{'active' if current_page?(root_path)}", title: "Village" do %>
+        <i class="fa-solid fa-tree-city"></i> <span class="sidebar-text">Village</span>
+      <% end %>
+    </nav>
+    <%# Visitors: you can look around, but a grown-up needs to make the family account %>
     <div class="sidebar-chats sidebar-guest">
-      <p class="sidebar-empty">Your chats will live here. Sign up so your mentors can remember you.</p>
+      <p class="sidebar-empty">A safe village of AI friends for children aged 4 to 12. A grown-up makes the family account.</p>
     </div>
 
     <div class="sidebar-auth">

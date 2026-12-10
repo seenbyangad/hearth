@@ -1,0 +1,28 @@
+<%# One alert from the safety net (version 6) %>
+<div class="parent-alert parent-alert-<%= alert.level %>">
+  <div class="parent-alert-icon"><%= alert.serious? ? "🧡" : "💛" %></div>
+  <div class="flex-grow-1">
+    <p class="parent-alert-title">
+      <%= alert.serious? ? "Please talk to #{alert.kid.name}" : "Worth a hug" %>
+      <span class="text-muted">· <%= alert.kid.avatar %> <%= alert.kid.name %> with <%= alert.chat.mentor.name %> · <%= time_ago_in_words(alert.created_at) %> ago</span>
+    </p>
+    <% if alert.note.present? %>
+      <p class="mb-1"><%= alert.note %></p>
+    <% end %>
+    <% if alert.message && alert.source == "child" %>
+      <p class="parent-alert-quote">“<%= alert.message.content %>”</p>
+    <% end %>
+    <% if alert.serious? %>
+      <p class="parent-alert-help">
+        <%= alert.chat.mentor.name %> answered kindly and told <%= alert.kid.name %> to talk to a grown-up they trust.
+        If you think <%= alert.kid.name %> is in danger, contact your local emergency services.
+      </p>
+    <% end %>
+    <div class="parent-alert-actions">
+      <%= link_to "Read the chat", parent_chat_path(alert.chat), class: "btn btn-sm btn-outline-secondary" %>
+      <% unless alert.seen_at %>
+        <%= button_to "Seen ✓", safety_alert_path(alert, back: local_assigns[:back]), method: :patch, class: "btn btn-sm btn-primary" %>
+      <% end %>
+    </div>
+  </div>
+</div>

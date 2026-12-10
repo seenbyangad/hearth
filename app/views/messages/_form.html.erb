@@ -6,6 +6,10 @@
               placeholder: "Message #{chat.mentor.name}...",
               wrapper_html: { class: "chat-input" },
               input_html: { rows: 1, autofocus: true, data: { chat_target: "input", action: "keydown->chat#submitOnEnter" } } %>
+  <%# "1" when the child talked with the 🎤 button (then the friend talks back, see MessagesController) %>
+  <%= hidden_field_tag :spoken, "", data: { chat_target: "spoken" } %>
+  <%# 🎤 Tap, talk, tap again: the words are sent like a typed message (see recorder_controller.js) %>
+  <%= render "messages/mic", chat: chat %>
   <%# While the mentor is replying, the button text changes so the user knows something is happening. %>
   <%# Careful: Turbo puts this text into the page as HTML, so it must never contain a name the user typed. %>
   <button type="submit" class="btn btn-primary chat-send" data-chat-target="submit" data-turbo-submits-with="Sending...">

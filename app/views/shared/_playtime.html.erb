@@ -1,0 +1,8 @@
+<%# In kid mode, under the child's name: how many minutes are left today. %>
+<%# Every minute on screen is counted, and the number goes down (see playtime_controller.js). %>
+<div class="sidebar-time" data-controller="playtime"
+     data-playtime-url-value="<%= playtime_path %>"
+     data-playtime-goodnight-url-value="<%= goodnight_path %>">
+  <%# On a phone, only "⏰ 23 min" fits in the top bar (sidebar-text is hidden there) %>
+  ⏰ <span data-playtime-target="minutesLeft"><%= current_kid.minutes_left_on(family_time.to_date) %></span> min<span class="sidebar-text"> left today</span>
+</div>

@@ -8,7 +8,7 @@ class CharacterPicturesTest < ActionDispatch::IntegrationTest
   end
 
   test "creating a character starts drawing its picture" do
-    sign_in users(:angad)
+    sign_in_as_kid kids(:leo)
 
     assert_enqueued_with(job: DrawCharacterJob) do
       post mentors_path, params: { mentor: { name: "Rex", specialty: "Fitness", tagline: "One push-up at a time.",
@@ -19,7 +19,7 @@ class CharacterPicturesTest < ActionDispatch::IntegrationTest
   end
 
   test "while drawing, the page says so and shows the letter" do
-    sign_in users(:angad)
+    sign_in_as_kid kids(:leo)
     @olive.update!(photo_status: "drawing")
 
     get mentor_path(@olive)
@@ -29,7 +29,7 @@ class CharacterPicturesTest < ActionDispatch::IntegrationTest
   end
 
   test "when the picture is ready, the page shows it" do
-    sign_in users(:angad)
+    sign_in_as_kid kids(:leo)
     @olive.photo.attach(io: file_fixture("owl.webp").open, filename: "olive.webp", content_type: "image/webp")
     @olive.update!(photo_status: "ready")
 
@@ -39,7 +39,7 @@ class CharacterPicturesTest < ActionDispatch::IntegrationTest
   end
 
   test "if drawing failed, the page says how to try again" do
-    sign_in users(:angad)
+    sign_in_as_kid kids(:leo)
     @olive.update!(photo_status: "failed")
 
     get mentor_path(@olive)
@@ -48,7 +48,7 @@ class CharacterPicturesTest < ActionDispatch::IntegrationTest
   end
 
   test "Draw again draws a new picture" do
-    sign_in users(:angad)
+    sign_in_as_kid kids(:leo)
     @olive.update!(photo_status: "ready")
 
     assert_enqueued_with(job: DrawCharacterJob) do
@@ -59,7 +59,7 @@ class CharacterPicturesTest < ActionDispatch::IntegrationTest
   end
 
   test "Draw again does nothing while Hearth is already drawing" do
-    sign_in users(:angad)
+    sign_in_as_kid kids(:leo)
     @olive.update!(photo_status: "drawing")
 
     assert_no_enqueued_jobs(only: DrawCharacterJob) do
@@ -68,7 +68,7 @@ class CharacterPicturesTest < ActionDispatch::IntegrationTest
   end
 
   test "I can't redraw someone else's character" do
-    sign_in users(:sam)
+    sign_in_as_kid kids(:zoe)
 
     assert_no_enqueued_jobs(only: DrawCharacterJob) do
       post redraw_mentor_path(@olive)

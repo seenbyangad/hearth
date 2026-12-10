@@ -5,7 +5,7 @@ class CharacterSafetyTest < ActionDispatch::IntegrationTest
 
   # Someone types HTML into the form. It must be shown as text, never run as code (XSS).
   test "HTML in a character's fields is shown as plain text everywhere" do
-    sign_in users(:angad)
+    sign_in_as_kid kids(:leo)
     post mentors_path, params: { mentor: { name: "<b>Rex</b>", specialty: "<i>Fit</i>",
                                            tagline: "<script>alert(1)</script>",
                                            personality: "A dinosaur.", appearance: "A dinosaur" } }
@@ -23,12 +23,12 @@ class CharacterSafetyTest < ActionDispatch::IntegrationTest
   # Turbo puts the Send button's "while sending" text into the page as HTML.
   # So it must never contain the character's name, or a name like <img onerror=...> would run code.
   test "the Send button's waiting text never contains the character's name" do
-    sign_in users(:angad)
+    sign_in_as_kid kids(:leo)
     olive = mentors(:olive)
     olive.update!(name: "<img src=x onerror=alert(1)>")
     post mentor_chats_path(olive)
 
-    get chat_path(Chat.find_by(user: users(:angad), mentor: olive))
+    get chat_path(Chat.find_by(kid: kids(:leo), mentor: olive))
 
     assert_select "button[data-turbo-submits-with]" do |buttons|
       assert_equal "Sending...", buttons.first["data-turbo-submits-with"]
@@ -36,7 +36,7 @@ class CharacterSafetyTest < ActionDispatch::IntegrationTest
   end
 
   test "the form can't change who owns a character, its AI instructions or its picture status" do
-    sign_in users(:angad)
+    sign_in_as_kid kids(:leo)
 
     post mentors_path, params: { mentor: { name: "Rex", specialty: "Fitness", tagline: "Go!",
                                            personality: "A dinosaur.", appearance: "A dinosaur",

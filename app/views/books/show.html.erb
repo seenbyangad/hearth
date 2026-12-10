@@ -1,0 +1,10 @@
+<%# Reading a picture book. While Hearth writes and draws it, it fills in live (see BookJob and BookPageJob). %>
+<%= turbo_stream_from @book %>
+
+<div class="book-reader" data-controller="book">
+  <%= link_to (kid_mode? ? books_path : parent_path), class: "btn btn-back" do %>
+    <i class="fa-solid fa-arrow-left"></i> <%= kid_mode? ? "My books" : "Parent corner" %>
+  <% end %>
+
+  <%= render "books/body", book: @book %>
+</div>

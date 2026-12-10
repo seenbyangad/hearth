@@ -24,6 +24,16 @@ class ChatsTest < ActionDispatch::IntegrationTest
     assert_select "form[action='#{mentor_chats_path(mentors(:pepper))}'] button.mentor-card", text: /Pepper/
   end
 
+  test "a friend still waiting for the grown-up's ✅ opens their page, not a chat" do
+    sign_in_as_kid kids(:leo)
+    mentors(:olive).update!(approved_at: nil)
+
+    get root_path
+
+    assert_select "a.mentor-card[href='#{mentor_path(mentors(:olive))}']", text: /Waiting for your grown-up/
+    assert_select "form[action='#{mentor_chats_path(mentors(:olive))}']", count: 0
+  end
+
   test "Talk to Pepper starts a chat the first time" do
     sign_in_as_kid kids(:leo)
 

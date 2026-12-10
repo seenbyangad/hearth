@@ -36,7 +36,7 @@
         <span class="sidebar-kid-face"><%= current_kid.avatar %></span>
         <span class="sidebar-text"><%= current_kid.name %></span>
       </div>
-      <%= link_to new_pin_path, class: "sidebar-link", title: "Grown-ups" do %>
+      <%= link_to grown_ups_path, class: "sidebar-link", title: "Grown-ups" do %>
         <i class="fa-solid fa-lock"></i> <span class="sidebar-text">Grown-ups</span>
       <% end %>
     </div>
@@ -46,7 +46,7 @@
       <%= link_to parent_path, class: "sidebar-link #{'active' if current_page?(parent_path)}", title: "Parent corner" do %>
         <i class="fa-solid fa-lock-open"></i> <span class="sidebar-text">Parent corner</span>
       <% end %>
-      <% if current_user.pin_set? && current_user.kids.any? %>
+      <% if current_user.kids.any? %>
         <%= link_to play_path, class: "sidebar-link #{'active' if current_page?(play_path)}", title: "Who's playing?" do %>
           <i class="fa-solid fa-children"></i> <span class="sidebar-text">Who's playing?</span>
         <% end %>

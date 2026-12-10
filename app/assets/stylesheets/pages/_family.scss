@@ -66,14 +66,14 @@ $kid-colors: (#FFD9E8, #D8F0FF, #DFF7D8, #FFF1C9, #EADCFF, #FFE0CC);
 }
 
 // The PIN
-.pin-page {
+.grown-ups-page {
   display: flex;
   align-items: center;
   justify-content: center;
   min-height: 80vh;
 }
 
-.pin-card {
+.grown-ups-card {
   width: 100%;
   max-width: 420px;
   padding: 40px;
@@ -84,9 +84,9 @@ $kid-colors: (#FFD9E8, #D8F0FF, #DFF7D8, #FFF1C9, #EADCFF, #FFE0CC);
   h1 { font-weight: 900; }
 }
 
-.pin-lock { font-size: 3.5rem; }
+.grown-ups-lock { font-size: 3.5rem; }
 
-.pin-form {
+.grown-ups-form {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -94,20 +94,16 @@ $kid-colors: (#FFD9E8, #D8F0FF, #DFF7D8, #FFF1C9, #EADCFF, #FFE0CC);
   margin-top: 16px;
 }
 
-.pin-input {
-  width: 200px;
-  padding: 10px;
+.grown-ups-form .form-control {
+  max-width: 280px;
   border: 3px solid $pink;
   border-radius: 20px;
-  font-size: 2.4rem;
-  font-weight: 900;
-  letter-spacing: 0.5em;
   text-align: center;
 
-  &:focus { outline: none; border-color: $plum; }
+  &:focus { box-shadow: none; border-color: $plum; }
 }
 
-.pin-back {
+.grown-ups-back {
   display: inline-block;
   margin-top: 20px;
   color: $muted;

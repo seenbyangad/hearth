@@ -1,34 +1,29 @@
 require "test_helper"
 
-# Version 6: family accounts, "Who's playing?", kid mode and the parent PIN
+# Version 6: family accounts, "Who's playing?", kid mode and the "Grown-ups" password
 class FamilyTest < ActionDispatch::IntegrationTest
-  test "a new parent signs up and is asked to choose a PIN and add their children" do
+  test "one sign up page: the grown-up and their first child, then the child is playing right away" do
     post user_registration_path, params: { user: { first_name: "Priya", email: "priya@example.com",
-                                                   password: "secret123", password_confirmation: "secret123" } }
+                                                   password: "secret123",
+                                                   kids_attributes: { "0" => { name: " Mia ", age: 6 } } } }
 
-    assert_redirected_to parent_path
+    assert_redirected_to root_path
     follow_redirect!
-    assert_select "h2", text: "Let's set up Hearth for your family"
-
-    patch pin_path, params: { pin: "4321" }
-    assert_redirected_to parent_path
-
-    post kids_path, params: { kid: { name: " Mia ", age: 6, avatar: "🐸", daily_minutes: 30 } }
-    assert_redirected_to parent_path
+    assert_select "h1", text: /Hi Mia/
     mia = User.find_by(email: "priya@example.com").kids.first
     assert_equal "Mia", mia.name
-
-    get play_path
-    assert_select ".kid-face-name", text: "Mia"
+    assert_includes Kid::AVATARS, mia.avatar # a random animal
   end
 
-  test "a PIN must be 4 numbers" do
-    sign_in_as_parent users(:angad)
-
-    patch pin_path, params: { pin: "12a" }
+  test "signing up needs the child's name and age" do
+    assert_no_difference("User.count") do
+      post user_registration_path, params: { user: { first_name: "Priya", email: "priya@example.com",
+                                                     password: "secret123",
+                                                     kids_attributes: { "0" => { name: "", age: "" } } } }
+    end
 
     assert_response :unprocessable_entity
-    assert users(:angad).reload.authenticate_pin("1234") # the old PIN still works
+    assert_select "input[name='user[kids_attributes][0][name]']"
   end
 
   test "tapping a face starts kid mode: the village says hi to the child" do
@@ -45,19 +40,19 @@ class FamilyTest < ActionDispatch::IntegrationTest
     sign_in_as_kid kids(:mia)
 
     get parent_path
-    assert_redirected_to new_pin_path
+    assert_redirected_to grown_ups_path
     get edit_kid_path(kids(:mia))
-    assert_redirected_to new_pin_path
+    assert_redirected_to grown_ups_path
     get edit_user_registration_path
     assert_redirected_to root_path
     post approve_mentor_path(mentors(:olive))
-    assert_redirected_to new_pin_path
+    assert_redirected_to grown_ups_path
   end
 
-  test "the right PIN leaves kid mode and opens the Parent corner" do
+  test "the account password leaves kid mode and opens the Parent corner" do
     sign_in_as_kid kids(:mia)
 
-    post pin_path, params: { pin: "1234" }
+    post grown_ups_path, params: { password: "password" }
 
     assert_redirected_to parent_path
     follow_redirect!
@@ -65,16 +60,16 @@ class FamilyTest < ActionDispatch::IntegrationTest
     assert_select "h3", text: /Leo/
   end
 
-  test "a wrong PIN keeps kid mode, and after 5 wrong tries even the right PIN waits 5 minutes" do
+  test "a wrong password keeps kid mode, and after 5 wrong tries even the right one waits 5 minutes" do
     sign_in_as_kid kids(:mia)
 
-    5.times { post pin_path, params: { pin: "0000" } }
-    post pin_path, params: { pin: "1234" }
-    assert_redirected_to new_pin_path
+    5.times { post grown_ups_path, params: { password: "wrong" } }
+    post grown_ups_path, params: { password: "password" }
+    assert_redirected_to grown_ups_path
     assert_match "Too many tries", flash[:alert]
 
     travel 6.minutes do
-      post pin_path, params: { pin: "1234" }
+      post grown_ups_path, params: { password: "password" }
       assert_redirected_to parent_path
     end
   end
@@ -101,7 +96,7 @@ class FamilyTest < ActionDispatch::IntegrationTest
 
     get root_path
 
-    assert_redirected_to new_pin_path
+    assert_redirected_to grown_ups_path
   end
 
   test "in parent mode, the village sends the grown-up to Who's playing?" do
@@ -138,7 +133,7 @@ class FamilyTest < ActionDispatch::IntegrationTest
     assert_response :not_found
 
     # The parent says yes in the Parent corner
-    post pin_path, params: { pin: "1234" }
+    post grown_ups_path, params: { password: "password" }
     post approve_mentor_path(sparkle)
     assert sparkle.reload.approved?
 
@@ -164,7 +159,7 @@ class FamilyTest < ActionDispatch::IntegrationTest
     get new_user_password_path
 
     get parent_path
-    assert_redirected_to new_pin_path
+    assert_redirected_to grown_ups_path
     get root_path
     assert_response :success # still Leo's village
   end

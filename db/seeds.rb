@@ -104,11 +104,11 @@ Mentor.find_by(name: "Sprout")&.destroy
 puts "Done! There are now #{Mentor.count} mentors."
 
 # A made-up family for trying Hearth for Kids on your own computer (never on Heroku):
-# log in with demo@hearth.test / password123, parent PIN 1234
+# log in with demo@hearth.test / password123 (the same password opens the Parent corner)
 if Rails.env.development?
   demo = User.find_or_initialize_by(email: "demo@hearth.test")
-  demo.update!(first_name: "Sam", password: "password123", pin: "1234") if demo.new_record?
+  demo.update!(first_name: "Sam", password: "password123") if demo.new_record?
   demo.kids.find_or_create_by!(name: "Mia") { |kid| kid.assign_attributes(age: 6, avatar: "🦊") }
   demo.kids.find_or_create_by!(name: "Leo") { |kid| kid.assign_attributes(age: 10, avatar: "🦖") }
-  puts "Demo family: demo@hearth.test / password123, PIN 1234 (Mia, 6 and Leo, 10)"
+  puts "Demo family: demo@hearth.test / password123 (Mia, 6 and Leo, 10)"
 end

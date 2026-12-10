@@ -19,6 +19,8 @@ class Kid < ApplicationRecord
               "🦖" => "dinosaur" }.freeze
   AVATARS = ANIMALS.keys.freeze
   AGES = (4..12)
+  # A new child gets a random animal (the parent can change it in their settings)
+  attribute :avatar, default: -> { AVATARS.sample }
 
   normalizes :name, with: ->(name) { name.strip }
 

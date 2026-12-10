@@ -60,7 +60,7 @@ class ChatsTest < ActionDispatch::IntegrationTest
 
     delete chat_path(chats(:leo_bao))
 
-    assert_redirected_to new_pin_path
+    assert_redirected_to grown_ups_path
     assert Chat.exists?(chats(:leo_bao).id)
   end
 

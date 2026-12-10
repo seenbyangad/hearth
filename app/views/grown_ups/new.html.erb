@@ -1,0 +1,18 @@
+<%# "Grown-ups only": the account password opens the Parent corner %>
+<div class="grown-ups-page">
+  <div class="grown-ups-card">
+    <div class="grown-ups-lock">🔒</div>
+    <h1>Grown-ups only</h1>
+    <p>Type your Hearth password to open the Parent corner.</p>
+
+    <%= form_with url: grown_ups_path, method: :post, class: "grown-ups-form" do %>
+      <%= password_field_tag :password, nil, autocomplete: "current-password", autofocus: true,
+                             class: "form-control form-control-lg", "aria-label": "Password" %>
+      <%= submit_tag "Open", class: "btn btn-primary btn-lg" %>
+    <% end %>
+
+    <% if kid_mode? %>
+      <%= link_to "← Back to #{current_kid.name}'s village", root_path, class: "grown-ups-back" %>
+    <% end %>
+  </div>
+</div>

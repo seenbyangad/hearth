@@ -8,27 +8,13 @@
       <p class="parent-kicker"><i class="fa-solid fa-lock-open"></i> Parent corner</p>
       <h1>Hi <%= current_user.first_name %></h1>
     </div>
-    <% if current_user.pin_set? && @kids.any? %>
+    <% if @kids.any? %>
       <%= link_to play_path, class: "btn btn-primary btn-lg" do %>
         <i class="fa-solid fa-play"></i> Who's playing?
       <% end %>
     <% end %>
   </div>
 
-  <%# First time: two steps before the children can play %>
-  <% unless current_user.pin_set? && @kids.any? %>
-    <div class="parent-card parent-setup">
-      <h2>Let's set up Hearth for your family</h2>
-      <ol>
-        <li class="<%= 'done' if current_user.pin_set? %>">
-          <%= link_to "Choose a 4-number PIN", edit_pin_path %> — only you can leave kid mode
-        </li>
-        <li class="<%= 'done' if @kids.any? %>">
-          <%= link_to "Add your children", new_kid_path %> — a first name, an age and an animal
-        </li>
-      </ol>
-    </div>
-  <% end %>
 
   <%# The safety net's alerts %>
   <% if @alerts.any? %>
@@ -113,7 +99,6 @@
   </div>
 
   <div class="parent-footer">
-    <%= link_to "Change PIN", edit_pin_path if current_user.pin_set? %>
     <%= link_to "My account", edit_user_registration_path %>
     <%= button_to "Log out", destroy_user_session_path, method: :delete, class: "btn btn-link p-0" %>
   </div>

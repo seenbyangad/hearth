@@ -22,7 +22,7 @@ class ApplicationController < ActionController::Base
 
   # Version 6, Hearth for Kids. A family shares one account, and the app is always in one of two modes:
   # - kid mode: a child tapped their face on "Who's playing?". They see the village and their own chats.
-  # - parent mode: the parent logged in or typed their PIN. They see "Who's playing?" and the Parent corner.
+  # - parent mode: the parent logged in or typed their password on the "Grown-ups" page. They see "Who's playing?" and the Parent corner.
   # The mode is saved in the session (a cookie that only our server can read).
 
   # The child who is playing right now (nil in parent mode)
@@ -51,7 +51,7 @@ class ApplicationController < ActionController::Base
 
   def send_to_goodnight_when_time_is_up
     return unless kid_mode?
-    return if devise_controller? || ["pins", "goodnight", "playtimes"].include?(controller_name)
+    return if devise_controller? || ["grown_ups", "goodnight", "playtimes"].include?(controller_name)
 
     if current_kid.time_is_up_on?(family_time.to_date) || current_user.bedtime?(family_time)
       redirect_to goodnight_path, status: :see_other
@@ -64,7 +64,7 @@ class ApplicationController < ActionController::Base
     session[:kid_id] = kid.id
   end
 
-  # Parent mode starts after logging in or typing the PIN
+  # Parent mode starts after logging in, or typing the password on the "Grown-ups" page
   def start_parent_mode
     session[:kid_id] = nil
     session[:parent_mode] = true
@@ -77,24 +77,24 @@ class ApplicationController < ActionController::Base
     if parent_mode?
       redirect_to play_path # the grown-up hands the tablet over on "Who's playing?"
     else
-      redirect_to new_pin_path
+      redirect_to grown_ups_path
     end
   end
 
-  # For the Parent corner: you need to be in parent mode (log in, or type the PIN)
+  # For the Parent corner: you need to be in parent mode (log in, or type the password)
   def require_parent_mode
     return if parent_mode?
 
-    redirect_to new_pin_path, alert: "Grown-ups only! Type your PIN to come in."
+    redirect_to grown_ups_path, alert: "Grown-ups only! Type your password to come in."
   end
 
   # Where to go after logging in or signing up. (Parent mode is started by the log in itself,
   # see app/controllers/users: never here, because Devise also comes here for someone already logged in.)
   def after_sign_in_path_for(user)
-    if user.pin_set? && user.kids.any?
+    if user.kids.any?
       play_path
     else
-      parent_path # first time: choose a PIN and add the children
+      parent_path # no children yet: add one in the Parent corner
     end
   end
 
@@ -103,7 +103,8 @@ class ApplicationController < ActionController::Base
   end
 
   def configure_permitted_parameters
-    devise_parameter_sanitizer.permit(:sign_up, keys: [:first_name])
+    # kids_attributes: the first child, on the sign up form (only the first time: name and age)
+    devise_parameter_sanitizer.permit(:sign_up, keys: [:first_name, { kids_attributes: [:name, :age] }])
     devise_parameter_sanitizer.permit(:account_update, keys: [:first_name])
   end
 end

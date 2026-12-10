@@ -123,7 +123,7 @@ class MentorsController < ApplicationController
     elsif kid_mode?
       @mentor = current_kid.characters.find(params[:id])
     else
-      redirect_to new_pin_path
+      redirect_to grown_ups_path
       return
     end
     @mentor.destroy

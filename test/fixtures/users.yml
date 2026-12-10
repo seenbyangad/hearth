@@ -1,12 +1,10 @@
-# Test users (parents). Both have the password "password", and the parent PIN "1234".
+# Test users (parents). Both have the password "password" (it also opens the Parent corner).
 angad:
   email: angad@example.com
   first_name: Angad
   encrypted_password: <%= Devise::Encryptor.digest(User, "password") %>
-  pin_digest: <%= BCrypt::Password.create("1234", cost: 4) %>
 
 sam:
   email: sam@example.com
   first_name: Sam
   encrypted_password: <%= Devise::Encryptor.digest(User, "password") %>
-  pin_digest: <%= BCrypt::Password.create("1234", cost: 4) %>

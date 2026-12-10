@@ -8,7 +8,7 @@ class MemoriesController < ApplicationController
       @memory = current_kid.memories.find(params[:id])
       back_to = mentor_path(@memory.mentor)
     else
-      redirect_to new_pin_path
+      redirect_to grown_ups_path
       return
     end
 

@@ -51,7 +51,7 @@ class BooksController < ApplicationController
     elsif kid_mode?
       @book = current_kid.books.find(params[:id])
     else
-      redirect_to new_pin_path
+      redirect_to grown_ups_path
     end
   end
 end

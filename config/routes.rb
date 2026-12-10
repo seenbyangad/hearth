@@ -13,8 +13,9 @@ Rails.application.routes.draw do
       post :play # a child taps their face: kid mode starts
     end
   end
-  # The parent's PIN: new/create = type it to leave kid mode, edit/update = choose it
-  resource :pin, only: [:new, :create, :edit, :update]
+  # "Grown-ups only": the account password leaves kid mode and opens the Parent corner
+  get "grown-ups", to: "grown_ups#new", as: :grown_ups
+  post "grown-ups", to: "grown_ups#create"
   # Every minute in kid mode, the page says "still playing" (for the daily time and wiggle breaks)
   resource :playtime, only: [:create]
   # When the time is up or it's bedtime

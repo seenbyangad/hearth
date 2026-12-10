@@ -32,7 +32,7 @@ class ParentCornerTest < ActionDispatch::IntegrationTest
 
     patch safety_alert_path(alert)
 
-    assert_redirected_to new_pin_path
+    assert_redirected_to grown_ups_path
     assert_nil alert.reload.seen_at
   end
 
@@ -134,6 +134,6 @@ class ParentCornerTest < ActionDispatch::IntegrationTest
 
     sign_in_as_kid kids(:leo)
     get parent_chat_path(chats(:leo_bao))
-    assert_redirected_to new_pin_path
+    assert_redirected_to grown_ups_path
   end
 end

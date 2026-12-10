@@ -6,8 +6,9 @@ class KidsController < ApplicationController
 
   # "Who's playing?": one big face per child
   def index
-    # First time: choose a PIN and add a child before anyone can play
-    redirect_to parent_path unless current_user.pin_set? && current_user.kids.any?
+    # No children yet: add one first, in the Parent corner
+    return redirect_to parent_path if current_user.kids.none?
+
 
     @kids = current_user.kids.order(:created_at)
   end
@@ -24,7 +25,7 @@ class KidsController < ApplicationController
   end
 
   def new
-    @kid = Kid.new(avatar: Kid::AVATARS.sample)
+    @kid = Kid.new # with a random animal (see app/models/kid.rb)
   end
 
   def create
@@ -54,12 +55,8 @@ class KidsController < ApplicationController
     redirect_to parent_path, notice: "#{@kid.name} was removed, with their chats and memories.", status: :see_other
   end
 
-  # A child tapped their face: kid mode starts, and only the PIN can end it
+  # A child tapped their face: kid mode starts, and only the grown-up's password can end it
   def play
-    unless current_user.pin_set?
-      redirect_to edit_pin_path, alert: "Choose a PIN first, so only you can leave kid mode."
-      return
-    end
 
     start_kid_mode(@kid)
     redirect_to root_path, status: :see_other

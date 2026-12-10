@@ -11,13 +11,10 @@ class User < ApplicationRecord
   # The characters made in this family (each one also belongs to the child who made it)
   has_many :characters, class_name: "Mentor", dependent: :destroy
 
-  # The parent's 4-digit PIN, needed to leave kid mode or open the Parent corner.
-  # has_secure_password scrambles it like a password (in the pin_digest column):
-  # user.pin = "1234" saves it, and user.authenticate_pin("1234") checks it.
-  has_secure_password :pin, validations: false
+  # The sign up form also adds the first child (their name and age), see app/controllers/users
+  accepts_nested_attributes_for :kids
 
   validates :first_name, presence: true
-  validates :pin, format: { with: /\A\d{4}\z/, message: "must be 4 numbers" }, allow_nil: true
   # Bedtime, like "19:30" to "07:00" (both empty = no bedtime)
   validates :bedtime_from, :bedtime_to, format: { with: /\A([01]\d|2[0-3]):[0-5]\d\z/ }, allow_blank: true
 
@@ -32,10 +29,5 @@ class User < ApplicationRecord
     else
       now >= bedtime_from && now < bedtime_to # the same day: 13:00 to 14:00
     end
-  end
-
-  # true when the parent has chosen a PIN
-  def pin_set?
-    pin_digest.present?
   end
 end

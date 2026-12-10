@@ -108,17 +108,17 @@ module ActionDispatch
     include Devise::Test::IntegrationHelpers
 
     # Logs in as the child's parent and taps the child's face on "Who's playing?" (kid mode).
-    # Logging in with Devise's sign_in skips our "after login" step, so we open parent mode with the PIN first.
+    # Logging in with Devise's sign_in skips our "after login" step, so we open parent mode with the password first.
     def sign_in_as_kid(kid)
       sign_in kid.user
-      post pin_path, params: { pin: "1234" }
+      post grown_ups_path, params: { password: "password" }
       post play_kid_path(kid)
     end
 
     # Logs in as a parent, in parent mode (the Parent corner)
     def sign_in_as_parent(user)
       sign_in user
-      post pin_path, params: { pin: "1234" }
+      post grown_ups_path, params: { password: "password" }
     end
   end
 end

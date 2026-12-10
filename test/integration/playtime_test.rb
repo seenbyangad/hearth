@@ -39,7 +39,7 @@ class PlaytimeTest < ActionDispatch::IntegrationTest
   test "a grown-up can still type the PIN when the time is up" do
     kids(:leo).screen_times.create!(day: Time.zone.today, seconds: 30 * 60)
 
-    get new_pin_path
+    get grown_ups_path
     assert_response :success
   end
 

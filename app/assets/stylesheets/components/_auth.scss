@@ -8,5 +8,7 @@
   box-shadow: 0 6px 24px rgba($plum-night, 0.06);
 
   h2 { margin-bottom: 20px; font-weight: 900; }
+  // "Your child" on the sign up form
+  .auth-section-title { margin: 24px 0 12px; padding-top: 20px; border-top: 2px dashed $pink; font-size: 1.15rem; font-weight: 900; }
   .form-actions .btn { width: 100%; margin: 8px 0 16px; }
 }

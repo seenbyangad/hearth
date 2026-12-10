@@ -36,6 +36,7 @@
         <span class="sidebar-kid-face"><%= current_kid.avatar %></span>
         <span class="sidebar-text"><%= current_kid.name %></span>
       </div>
+      <%= render "shared/playtime" unless controller_name == "goodnight" %>
       <%= link_to grown_ups_path, class: "sidebar-link", title: "Grown-ups" do %>
         <i class="fa-solid fa-lock"></i> <span class="sidebar-text">Grown-ups</span>
       <% end %>

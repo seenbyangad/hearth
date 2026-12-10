@@ -14,7 +14,7 @@ class ApplicationController < ActionController::Base
   # Children can't open "My account" (the parent's email and password)
   before_action :keep_kids_out_of_account_settings, if: :devise_controller?
 
-  # When the daily time is used up, or it's bedtime, children go to the "Goodnight" page
+  # When the minutes for today are used up, children go to the "That's all for today" page
   before_action :send_to_goodnight_when_time_is_up
 
   # Lets the views use current_kid, kid_mode?, parent_mode? and family_time too
@@ -41,7 +41,7 @@ class ApplicationController < ActionController::Base
   end
 
   # The time where the family lives. The browser tells us its time zone in a cookie (see application.js),
-  # so bedtime and "today" are right for them, not for our server.
+  # so "today" is right for them, not for our server.
   def family_time
     zone = ActiveSupport::TimeZone[cookies[:time_zone].to_s] || Time.zone
     Time.current.in_time_zone(zone)
@@ -53,9 +53,7 @@ class ApplicationController < ActionController::Base
     return unless kid_mode?
     return if devise_controller? || ["grown_ups", "goodnight", "playtimes"].include?(controller_name)
 
-    if current_kid.time_is_up_on?(family_time.to_date) || current_user.bedtime?(family_time)
-      redirect_to goodnight_path, status: :see_other
-    end
+    redirect_to goodnight_path, status: :see_other if current_kid.time_is_up_on?(family_time.to_date)
   end
 
   # Kid mode starts when a child taps their face (see KidsController#play)

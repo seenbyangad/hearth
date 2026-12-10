@@ -4,5 +4,5 @@ import "controllers"
 import "@popperjs/core"
 import "bootstrap"
 
-// Version 6: tell Hearth the family's time zone (for bedtime and "today"), in a cookie
+// Version 6: tell Hearth the family's time zone (so "today" is the family's day), in a cookie
 document.cookie = `time_zone=${Intl.DateTimeFormat().resolvedOptions().timeZone}; path=/; max-age=31536000; SameSite=Lax`

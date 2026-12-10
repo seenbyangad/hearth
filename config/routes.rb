@@ -16,12 +16,10 @@ Rails.application.routes.draw do
   # "Grown-ups only": the account password leaves kid mode and opens the Parent corner
   get "grown-ups", to: "grown_ups#new", as: :grown_ups
   post "grown-ups", to: "grown_ups#create"
-  # Every minute in kid mode, the page says "still playing" (for the daily time and wiggle breaks)
+  # Every minute in kid mode, the page says "still playing" (for the minutes left today)
   resource :playtime, only: [:create]
-  # When the time is up or it's bedtime
+  # When the minutes for today are used up
   get "goodnight", to: "goodnight#show", as: :goodnight
-  # The parent's family settings (bedtime)
-  patch "parent", to: "parent#update"
   get "parent/chats/:id", to: "parent#chat", as: :parent_chat # reading a child's chat
   resources :safety_alerts, only: [:update]                     # "Seen" on an alert
   root to: "mentors#index" # the village is the home page (anyone can look around)

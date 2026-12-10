@@ -1,4 +1,5 @@
-# "Time's up for today!" (or it's bedtime). Friends wave goodbye, and suggest something to do away from the screen.
+# "That's all for today!": the child used their minutes for today. Friends wave goodbye,
+# and suggest something to do away from the screen.
 class GoodnightController < ApplicationController
   before_action :require_kid
 
@@ -14,7 +15,6 @@ class GoodnightController < ApplicationController
   ].freeze
 
   def show
-    @bedtime = current_user.bedtime?(family_time)
     @idea = IDEAS.sample
     @friends = current_kid.friends.limit(5)
   end

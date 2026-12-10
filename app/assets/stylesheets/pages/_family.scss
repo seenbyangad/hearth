@@ -243,6 +243,14 @@ $kid-colors: (#FFD9E8, #D8F0FF, #DFF7D8, #FFF1C9, #EADCFF, #FFE0CC);
 
 .sidebar-kid-face { font-size: 1.6rem; }
 
+// "⏰ 12 min left today" under the child's name
+.sidebar-time {
+  padding: 0 12px 8px;
+  color: rgba(white, 0.75);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
 // A friend a child made, waiting for the grown-up's ✅
 .mentor-waiting {
   margin: 2px 0;
@@ -269,42 +277,7 @@ $kid-colors: (#FFD9E8, #D8F0FF, #DFF7D8, #FFF1C9, #EADCFF, #FFE0CC);
   span { display: block; height: 100%; border-radius: 8px; background: $green; }
 }
 
-.parent-bedtime {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 12px;
-
-  label { font-weight: 700; }
-  .form-control { width: 140px; }
-}
-
-// The wiggle break: covers the whole screen for 30 seconds
-.wiggle-break {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba($plum-night, 0.85);
-
-  &[hidden] { display: none; }
-}
-
-.wiggle-card {
-  max-width: 420px;
-  padding: 40px;
-  border-radius: 32px;
-  background: white;
-  text-align: center;
-  animation: wiggle 0.6s ease-in-out infinite alternate;
-}
-
-.wiggle-kicker { margin: 0; color: $plum; font-size: 1.1rem; font-weight: 900; text-transform: uppercase; }
-.wiggle-move { margin: 12px 0; font-size: 1.8rem; font-weight: 900; line-height: 1.2; }
-.wiggle-countdown { font-size: 3rem; font-weight: 900; color: $muted; }
-
+// Version 6: the paintbrush and other things that wiggle
 @keyframes wiggle {
   from { transform: rotate(-2deg); }
   to { transform: rotate(2deg); }
@@ -320,13 +293,6 @@ $kid-colors: (#FFD9E8, #D8F0FF, #DFF7D8, #FFF1C9, #EADCFF, #FFE0CC);
   text-align: center;
 
   h1 { font-size: 2.4rem; font-weight: 900; }
-}
-
-.goodnight-night {
-  background: linear-gradient($plum-night, #4A2A6C);
-  color: white;
-
-  .goodnight-idea { background: rgba(white, 0.1); }
 }
 
 .goodnight-sky { position: relative; height: 100px; }

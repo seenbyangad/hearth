@@ -88,16 +88,6 @@
     </div>
   <% end %>
 
-  <h2 class="parent-section-title">Bedtime</h2>
-  <div class="parent-card">
-    <p class="text-muted">At bedtime, the friends say goodnight and Hearth closes until the morning.</p>
-    <%= form_with model: current_user, url: parent_path, method: :patch, class: "parent-bedtime" do |f| %>
-      <label>From <%= f.time_field :bedtime_from, class: "form-control" %></label>
-      <label>to <%= f.time_field :bedtime_to, class: "form-control" %></label>
-      <%= f.submit "Save bedtime", class: "btn btn-outline-primary" %>
-    <% end %>
-  </div>
-
   <div class="parent-footer">
     <%= link_to "My account", edit_user_registration_path %>
     <%= button_to "Log out", destroy_user_session_path, method: :delete, class: "btn btn-link p-0" %>

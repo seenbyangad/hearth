@@ -1,13 +1,13 @@
-<%# Time's up for today, or it's bedtime (see GoodnightController) %>
-<div class="goodnight <%= 'goodnight-night' if @bedtime %>">
+<%# The minutes for today are used up (see GoodnightController) %>
+<div class="goodnight">
   <div class="goodnight-sky">
-    <span class="goodnight-moon"><%= @bedtime ? "🌙" : "☀️" %></span>
+    <span class="goodnight-moon">☀️</span>
     <span class="goodnight-star s1">✦</span><span class="goodnight-star s2">✦</span><span class="goodnight-star s3">✦</span>
   </div>
 
-  <h1><%= @bedtime ? "Goodnight, #{current_kid.name}!" : "That's all for today, #{current_kid.name}!" %></h1>
+  <h1>That's all for today, <%= current_kid.name %>!</h1>
   <p class="goodnight-lead">
-    <%= @bedtime ? "It's sleepy time. Your friends are going to bed too." : "Your friends had so much fun. See you tomorrow!" %>
+    You played for <%= current_kid.daily_minutes %> minutes, your time for today. See you tomorrow!
   </p>
 
   <div class="goodnight-friends">
@@ -25,6 +25,6 @@
   </div>
 
   <%= link_to grown_ups_path, class: "goodnight-grownups" do %>
-    <i class="fa-solid fa-lock"></i> Grown-ups
+    <i class="fa-solid fa-lock"></i> Grown-ups: you can give more time in the Parent corner
   <% end %>
 </div>

@@ -1,6 +1,6 @@
 require "test_helper"
 
-# Version 6: daily time, bedtime and wiggle breaks
+# Version 6: minutes per day, shown to the child, then "That's all for today"
 class PlaytimeTest < ActionDispatch::IntegrationTest
   setup do
     sign_in_as_kid kids(:leo)
@@ -36,62 +36,27 @@ class PlaytimeTest < ActionDispatch::IntegrationTest
     assert response.parsed_body["goodnight"]
   end
 
-  test "a grown-up can still type the PIN when the time is up" do
+  test "a grown-up can still type the password when the time is up" do
     kids(:leo).screen_times.create!(day: Time.zone.today, seconds: 30 * 60)
 
     get grown_ups_path
     assert_response :success
   end
 
-  test "at bedtime, the friends say goodnight" do
-    users(:angad).update!(bedtime_from: "19:30", bedtime_to: "07:00")
+  test "the child can always see the minutes left today" do
+    kids(:leo).screen_times.create!(day: Time.zone.today, seconds: 18 * 60)
 
-    travel_to Time.zone.parse("2026-12-08 20:15") do
-      get root_path
-      assert_redirected_to goodnight_path
-      follow_redirect!
-      assert_select "h1", text: "Goodnight, Leo!"
-    end
+    get root_path
 
-    travel_to Time.zone.parse("2026-12-09 08:00") do
-      get root_path
-      assert_response :success
-    end
+    assert_select ".sidebar-time", text: /12 min left today/
   end
 
-  test "bedtime uses the family's time zone" do
-    users(:angad).update!(bedtime_from: "19:30", bedtime_to: "07:00")
-    cookies[:time_zone] = "Asia/Tokyo" # 12:00 in London is 21:00 in Tokyo
+  test "the goodnight page says why, and that a grown-up can give more time" do
+    kids(:leo).screen_times.create!(day: Time.zone.today, seconds: 30 * 60)
 
-    travel_to Time.zone.parse("2026-12-08 12:00 UTC") do
-      get root_path
-      assert_redirected_to goodnight_path
-    end
-  end
+    get goodnight_path
 
-  test "after 20 minutes in a row, it's time for a wiggle break (and then not again straight away)" do
-    post playtime_path
-    assert_not response.parsed_body["wiggle_break"]
-
-    breaks = []
-    start = Time.current
-    (1..21).each do |minute|
-      travel_to start + minute.minutes do
-        post playtime_path
-        breaks << minute if response.parsed_body["wiggle_break"]
-      end
-    end
-
-    assert_equal [20], breaks # at minute 20, and not again at minute 21
-  end
-
-  test "the parent sets the bedtime in the Parent corner" do
-    sign_in_as_parent users(:angad)
-
-    patch parent_path, params: { user: { bedtime_from: "19:30", bedtime_to: "07:00" } }
-
-    assert_equal "19:30", users(:angad).reload.bedtime_from
-    patch parent_path, params: { user: { bedtime_from: "late", bedtime_to: "07:00" } }
-    assert_match "must look like", flash[:alert]
+    assert_select ".goodnight-lead", text: /You played for 30 minutes/
+    assert_select ".goodnight-grownups", text: /give more time/
   end
 end

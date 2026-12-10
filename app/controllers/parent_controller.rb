@@ -21,15 +21,6 @@ class ParentController < ApplicationController
     @books = Book.where(kid: @kids, status: "ready").includes(:kid, :mentor).order(created_at: :desc).limit(8)
   end
 
-  # Family settings: bedtime (both empty = no bedtime)
-  def update
-    if current_user.update(params.require(:user).permit(:bedtime_from, :bedtime_to))
-      redirect_to parent_path, notice: "Bedtime is saved.", status: :see_other
-    else
-      redirect_to parent_path, alert: "Bedtime must look like 19:30.", status: :see_other
-    end
-  end
-
   # Reading one of your children's chats (read only)
   def chat
     @chat = current_user.chats.find(params[:id])

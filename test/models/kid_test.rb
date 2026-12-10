@@ -37,18 +37,4 @@ class KidTest < ActiveSupport::TestCase
   test "Mia can't see Leo's characters" do
     assert_not_includes kids(:mia).friends, mentors(:olive)
   end
-
-  test "bedtime: over midnight and in the same day" do
-    parent = User.new(bedtime_from: "19:30", bedtime_to: "07:00")
-    assert parent.bedtime?(Time.zone.parse("2026-12-08 21:00"))
-    assert parent.bedtime?(Time.zone.parse("2026-12-08 06:59"))
-    assert_not parent.bedtime?(Time.zone.parse("2026-12-08 07:00"))
-    assert_not parent.bedtime?(Time.zone.parse("2026-12-08 12:00"))
-
-    nap = User.new(bedtime_from: "13:00", bedtime_to: "14:00")
-    assert nap.bedtime?(Time.zone.parse("2026-12-08 13:30"))
-    assert_not nap.bedtime?(Time.zone.parse("2026-12-08 15:00"))
-
-    assert_not User.new.bedtime?(Time.zone.now) # no bedtime set
-  end
 end

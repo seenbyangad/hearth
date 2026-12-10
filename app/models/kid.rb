@@ -64,8 +64,6 @@ class Kid < ApplicationRecord
     ANIMALS[avatar]
   end
 
-  # Live calls (the bonus in part 4 of the spec): only for 10 to 12 year olds, and only if the parent turned them on.
-
   # Friends talk differently to a 5-year-old and an 11-year-old (see app/models/kid_rules.rb)
   # "little" = 4 to 6, "middle" = 7 to 9, "big" = 10 to 12
   def age_group

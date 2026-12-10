@@ -151,6 +151,10 @@
 @media (max-width: 767px) {
   .chat-bubble { max-width: 85%; }
 
+  // Phones: "🔊 Listen" goes under the friend's bubble, so the bubble keeps its width
+  .chat-row-mentor { flex-wrap: wrap; }
+  .chat-row-mentor .chat-speaker { margin-left: 40px; }
+
   // Phones: screen height minus the top bar (56px) and the page padding (32px)
   .chat-page { height: calc(100vh - 88px); height: calc(100dvh - 88px); }
   .chat-header { margin-bottom: 12px; padding-bottom: 12px; }

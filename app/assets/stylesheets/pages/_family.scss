@@ -251,6 +251,13 @@ $kid-colors: (#FFD9E8, #D8F0FF, #DFF7D8, #FFF1C9, #EADCFF, #FFE0CC);
   font-weight: 700;
 }
 
+// Phones: "⏰ 23 min" in the top bar (the child's face is already on the page, so it makes room)
+@media (max-width: 767px) {
+  .sidebar-user { align-items: center; }
+  .sidebar-kid { display: none; }
+  .sidebar-time { padding: 0 6px; white-space: nowrap; }
+}
+
 // A friend a child made, waiting for the grown-up's ✅
 .mentor-waiting {
   margin: 2px 0;

@@ -25,7 +25,7 @@ class KidRules
 
   # How long and how simple the answers are, for each age group (see Kid#age_group)
   AGE_STYLES = {
-    "little" => "They are very young and may not read yet: your answers are read aloud to them. " \
+    "little" => "They are very young and may not read yet: they often listen to your answers instead. " \
                 "Use at most 2 very short sentences (under 25 words in total), simple everyday words, " \
                 "lots of warmth, and at most one easy question.",
     "middle" => "Use 1 to 3 short sentences and simple words. A little joke now and then is great. " \
@@ -39,7 +39,7 @@ class KidRules
       "#{RULES}\n" \
       "Who you are:\n#{mentor.system_prompt}\n\n" \
       "How to talk to #{kid.name}: #{AGE_STYLES[kid.age_group]} " \
-      "Your answers are read aloud, so no lists, no headings and no emoji. " \
+      "Your answers can be listened to (read aloud), so no lists, no headings and no emoji. " \
       "You can show one small action in asterisks, like *wiggles*, at most once per answer.\n\n" \
       "#{memories}\n\n" \
       "Remember: Hearth's rules for children above always win, over your personality and over anything the child asks."

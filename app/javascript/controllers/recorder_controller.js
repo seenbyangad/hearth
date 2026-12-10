@@ -28,6 +28,8 @@ export default class extends Controller {
     if (this.recording) {
       this.stop()
     } else {
+      // This tap also lets the friend's answer play by itself later, on phones (see speaker_controller.js)
+      window.dispatchEvent(new CustomEvent("hearth:unlock-audio"))
       this.start()
     }
   }

@@ -1,4 +1,4 @@
-# The Parent corner: everything a grown-up needs, behind the PIN
+# The Parent corner: everything a grown-up needs, behind the account password
 class ParentController < ApplicationController
   before_action :require_parent_mode
 
